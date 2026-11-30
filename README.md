@@ -13,7 +13,7 @@ npm run dev -- --port 3002
 
 ```bash
 bash deploy/start.sh          # 菜单：本地调试 / 构建预览
-bash deploy/start.sh dev      # Next.js 开发服务器（3002），无平台接口时回退本地数据
+bash deploy/start.sh dev      # Next.js 开发服务器（3002），原创内容直连 api.itcsdn.com
 bash deploy/start.sh preview  # 构建并预览静态导出（4179，需要 Python 3）
 ```
 

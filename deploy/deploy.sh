@@ -6,6 +6,8 @@ main() {
   cd "$(dirname "$0")/.."
   git pull --ff-only
   npm ci
+  # 清构建缓存，确保每次实查平台 API，不复用上次缓存的文章数据
+  rm -rf .next
   npm run build
   echo "✅ ins.itcsdn.com 部署完成"
 }

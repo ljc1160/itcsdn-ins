@@ -23,10 +23,10 @@ case "$action" in
   *) printf '请指定 dev 或 preview。\n' >&2; exit 1 ;;
 esac
 
-[[ -d node_modules ]] || npm ci
+[[ -x node_modules/.bin/next ]] || npm ci
 
 if [[ "$action" == dev ]]; then
-  printf '本地地址：http://127.0.0.1:3002/（以终端输出为准）。解析不到平台接口时回退本地 curated.json。按 Ctrl+C 停止。\n'
+  printf '本地地址：http://127.0.0.1:3002/（以终端输出为准）。原创专栏直连 api.itcsdn.com，不可达时显示空占位。按 Ctrl+C 停止。\n'
   exec npm run dev -- --port 3002
 fi
 
