@@ -1,5 +1,6 @@
-import { getArticles, getCurated } from '@/lib/articles'
-import { pageMetadata, formatDate } from '@/lib/site'
+import Link from 'next/link'
+import { getArticles, getOriginalArticles } from '@/lib/articles'
+import { pageMetadata } from '@/lib/site'
 import { CuratedCard } from '@/components/CuratedCard'
 import { ArticleExplorer } from '@/components/ArticleExplorer'
 export const metadata = pageMetadata(
@@ -7,14 +8,9 @@ export const metadata = pageMetadata(
   'INS 技术雷达聚合人工智能、开源项目、开发工具与技术社区内容，支持关键词搜索与信源筛选，帮助开发者发现值得阅读的技术动态。',
   '/'
 )
-export default function Home() {
-  const articles = getArticles(),
-    curated = getCurated()
-  const latest = articles.reduce(
-    (m, a) => (Date.parse(a.pubDate) > Date.parse(m) ? a.pubDate : m),
-    articles[0]?.pubDate || ''
-  )
-  const sources = new Set(articles.map((a) => a.source)).size
+export default async function Home() {
+  const articles = getArticles()
+  const curated = (await getOriginalArticles()).filter((article) => article.isFeatured).slice(0, 3)
   return (
     <>
       <section className="home-hero">
@@ -36,10 +32,6 @@ export default function Home() {
             <a className="primary-button" href="#discover">
               开始探索 <span aria-hidden="true">↓</span>
             </a>
-            <span>
-              收录 <strong>{articles.length}</strong> 条内容 <i> / </i>
-              <strong>{sources}</strong> 个信源
-            </span>
           </div>
         </div>
         <div className="radar-panel" aria-hidden="true">
@@ -82,21 +74,15 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <div className="snapshot-bar">
-        <span>当前内容快照</span>
-        <time dateTime={new Date(latest).toISOString()}>{formatDate(latest)}</time>
-        <p>持续收集，按原始发布日期呈现。</p>
-        <a href="/feed.xml">RSS 订阅 ↗</a>
-      </div>
       {curated.length > 0 && (
         <section className="curated-section" aria-labelledby="curated-title">
           <div className="section-heading">
             <h2 id="curated-title">值得慢读</h2>
-            <span>从编辑收藏开始，找到新的思路。</span>
+            <Link className="text-link" href="/columns">查看全部原创文章 →</Link>
           </div>
           <div className="curated-grid">
-            {curated.map((item, i) => (
-              <CuratedCard key={i} item={item} />
+            {curated.map((item) => (
+              <CuratedCard key={item.link} item={item} />
             ))}
           </div>
         </section>

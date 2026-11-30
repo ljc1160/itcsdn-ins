@@ -31,9 +31,6 @@ export function CategoryPage({ category }: { category: string }) {
         </nav>
         <h1>{info.title}</h1>
         <p>{info.description}</p>
-        <span className="category-total">
-          {articles.length} 条内容，{new Set(articles.map((a) => a.source)).size} 个信源
-        </span>
       </header>
       <ArticleExplorer articles={articles} category={category} />
       <script

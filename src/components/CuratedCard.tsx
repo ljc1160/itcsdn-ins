@@ -1,26 +1,22 @@
-import type { CuratedItem } from '@/types/article'
-import { formatDate } from '@/lib/site'
-export function CuratedCard({ item }: { item: CuratedItem }) {
+import type { OriginalArticle } from '@/types/article'
+
+export function CuratedCard({ item, showSummary = false }: { item: OriginalArticle; showSummary?: boolean }) {
   return (
     <article className="curated-card">
       <div className="curated-meta">
-        <span>编辑收藏</span>
-        <span>{item.source}</span>
+        <span>{item.topic}</span>
+        <span>公众号原创</span>
       </div>
       <h3>
         <a href={item.link} target="_blank" rel="noopener noreferrer">
           {item.title}
         </a>
       </h3>
+      {showSummary && item.summary && <p className="curated-summary">{item.summary}</p>}
       <div className="curated-bottom">
-        <time dateTime={item.addedAt}>{formatDate(item.addedAt)}</time>
-        <a
-          href={item.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`阅读精选：${item.title}`}
-        >
-          阅读精选 <span aria-hidden="true">↗</span>
+        {item.publishedOn && <time dateTime={item.publishedOn}>{item.publishedOn}</time>}
+        <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={`阅读原文：${item.title}`}>
+          阅读原文 <span aria-hidden="true">↗</span>
         </a>
       </div>
     </article>

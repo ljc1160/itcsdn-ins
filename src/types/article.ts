@@ -7,11 +7,11 @@ export interface Article {
   pubDate: string
 }
 
-export interface CuratedItem {
+export interface OriginalArticle {
   title: string
   link: string
-  source: string
-  category: 'ai' | 'opensource' | 'news' | 'general' | 'tools'
-  note: string
-  addedAt: string
+  topic: string
+  summary: string
+  publishedOn: string | null
+  isFeatured: boolean
 }

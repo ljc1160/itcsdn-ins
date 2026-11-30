@@ -30,14 +30,6 @@ export function Header() {
           <Link href="/about" aria-current={pathname === '/about' ? 'page' : undefined}>
             关于
           </Link>
-          <a
-            className="home-link"
-            href="https://itcsdn.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            万象主站 <span aria-hidden="true">↗</span>
-          </a>
         </div>
       </div>
     </header>

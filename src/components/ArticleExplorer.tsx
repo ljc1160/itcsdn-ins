@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import type { Article } from '@/types/article'
-import { categories, formatDate } from '@/lib/site'
+import { categories } from '@/lib/site'
 import { ArticleCard } from './ArticleCard'
 export function ArticleExplorer({
   articles,
@@ -45,12 +45,6 @@ export function ArticleExplorer({
     setSort('newest')
     setVisible(18)
   }
-  const latest = articles
-    .filter((a) => !Number.isNaN(Date.parse(a.pubDate)))
-    .reduce(
-      (max, a) => (Date.parse(a.pubDate) > Date.parse(max) ? a.pubDate : max),
-      articles[0]?.pubDate || ''
-    )
   return (
     <section className="discovery" id="discover" aria-label="浏览技术动态">
       <div className="category-bar">
@@ -58,17 +52,9 @@ export function ArticleExplorer({
           {categories.map((c) => (
             <Link key={c.key} href={c.href} aria-current={category === c.key ? 'page' : undefined}>
               {c.label}
-              {category === 'all' && (
-                <span>
-                  {c.key === 'all'
-                    ? articles.length
-                    : articles.filter((a) => a.category === c.key).length}
-                </span>
-              )}
             </Link>
           ))}
         </nav>
-        <span className="collection-count">{articles.length} 条已收录</span>
       </div>
       <div className="discovery-grid">
         <div className="feed">
@@ -102,7 +88,7 @@ export function ArticleExplorer({
                 <option value="oldest">较早优先</option>
               </select>
             </label>
-            <label className="mobile-source-control">
+            <label className="source-control">
               <span>信源</span>
               <select
                 aria-label="筛选信源"
@@ -124,7 +110,6 @@ export function ArticleExplorer({
           <div className="feed-heading">
             <h2>{query ? '搜索结果' : source === 'all' ? '内容动态' : source}</h2>
             <span aria-live="polite">
-              共 {filtered.length} 条
               {source !== 'all' && (
                 <button
                   onClick={() => {
@@ -146,10 +131,7 @@ export function ArticleExplorer({
               </div>
               {visible < filtered.length ? (
                 <button className="load-more" onClick={() => setVisible((v) => v + 18)}>
-                  再看 18 条{' '}
-                  <span>
-                    已显示 {Math.min(visible, filtered.length)} / {filtered.length}
-                  </span>
+                  加载更多
                 </button>
               ) : (
                 <p className="feed-end">已浏览当前筛选下的全部内容</p>
@@ -164,40 +146,20 @@ export function ArticleExplorer({
           )}
         </div>
         <aside className="discovery-aside">
-          <section className="source-directory">
-            <div className="aside-heading">
-              <h2>信源索引</h2>
-              <span>{sources.length} 个</span>
-            </div>
-            <p>从不同视角，观察同一个技术世界。</p>
-            <div className="source-options">
-              <button
-                className={source === 'all' ? 'selected' : ''}
-                aria-pressed={source === 'all'}
-                onClick={() => {
-                  setSource('all')
-                  setVisible(18)
-                }}
-              >
-                <span>全部信源</span>
-                <span>{articles.length}</span>
-              </button>
-              {sources.map((name) => (
-                <button
-                  key={name}
-                  className={source === name ? 'selected' : ''}
-                  aria-pressed={source === name}
-                  onClick={() => {
-                    setSource(name)
-                    setVisible(18)
-                  }}
+          <nav className="category-directory" aria-labelledby="category-directory-title">
+            <h2 id="category-directory-title">分类索引</h2>
+            <div className="category-options">
+              {categories.map((item) => (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  aria-current={category === item.key ? 'page' : undefined}
                 >
-                  <span>{name}</span>
-                  <span>{articles.filter((a) => a.source === name).length}</span>
-                </button>
+                  {item.label}
+                </Link>
               ))}
             </div>
-          </section>
+          </nav>
           <section className="snapshot-note">
             <span className="aside-eyebrow">关于这份雷达</span>
             <h2>
@@ -208,13 +170,6 @@ export function ArticleExplorer({
             <p>
               自动聚合公开 RSS 内容，保留原始信源与链接。观点与版权归原作者，点击标题即可前往原文。
             </p>
-            {latest && (
-              <p className="snapshot-date">
-                最近内容日期
-                <br />
-                <time dateTime={new Date(latest).toISOString()}>{formatDate(latest)}</time>
-              </p>
-            )}
             <Link href="/archive/1" className="archive-entry">
               按页浏览完整归档 ↗
             </Link>

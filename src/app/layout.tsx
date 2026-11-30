@@ -66,12 +66,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <p>内容与观点归原作者所有，本站保留原始信源与链接。</p>
           </div>
           <nav aria-label="页脚导航">
+            <Link href="/columns">原创专栏</Link>
             <Link href="/about">关于雷达</Link>
             <Link href="/archive/1">内容归档</Link>
             <a href="/feed.xml">RSS 订阅</a>
-            <a href="https://itcsdn.com/" target="_blank" rel="noopener noreferrer">
-              ITCSDN 主站 ↗
-            </a>
           </nav>
           <span className="footer-copyright">© {new Date().getFullYear()} INS · ITCSDN</span>
         </footer>

@@ -33,7 +33,7 @@ Next.js 14 开发模式对 export + 动态参数存在兼容问题，因此 `nex
 - `src/app/fonts/`：仓库已有的本地 Geist，不依赖境外字体服务。
 - `DESIGN.md`：设计规范与本次实施档；继续采用现有白色、slate、Indigo tokens。
 
-采集工作流配置为每 6 小时运行，实际更新取决于任务执行与站点发布；界面呈现真实内容日期，不声称实时更新。观点及内容版权归原作者。
+采集工作流配置为每 6 小时运行，实际更新取决于任务执行与站点发布；界面呈现每篇文章的原始发布日期。观点及内容版权归原作者。
 
 ## SEO 与迁移
 
@@ -42,3 +42,8 @@ Next.js 14 开发模式对 export + 动态参数存在兼容问题，因此 `nex
 上线前配置 ins 域名和 HTTPS，提交 `https://ins.itcsdn.com/sitemap.xml`；验证原主站 `/ai`、`/opensource`、`/news`、`/about` 的路径对应关系后再配置精确 301/308。主域名 `/` 继续用于华夏长歌，不做全站重定向。DNS、证书、旧站迁移与上线发布未在本次本地改版中执行。
 
 验证记录见 `docs/01-features/20261117-ins-redesign/06-ins-redesign-task.md`。
+
+
+## 原创专栏
+
+在 ITCSDN 管理平台的「原创专栏」维护文章。首页与 `/columns` 在生产构建时调用 `GET /api/public/ins/articles`，默认连接同机 Console API（`http://127.0.0.1:5078`）。跨机器部署可用 `PLATFORM_API_ORIGIN` 指定 API 地址。读取失败会中止构建。发布、下架或更改首页精选后，重新构建并部署即可更新页面。使用 `npm run dev` 且未配置 API 时，页面使用仓库内的原有精选作为预览数据。

@@ -31,9 +31,7 @@ export default function Archive({ params }: { params: { page: string } }) {
           <span>内容归档</span>
         </nav>
         <h1>每一次发现，都有迹可循。</h1>
-        <p>
-          完整收录 {articles.length} 条内容 · 第 {page} / {total} 页
-        </p>
+        <p>按原始发布日期浏览技术动态。</p>
       </header>
       <div className="article-list">
         {articles.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((a, i) => (
