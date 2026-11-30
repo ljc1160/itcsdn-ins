@@ -9,7 +9,13 @@ npm ci
 npm run dev -- --port 3002
 ```
 
-本次改版在 `.worktrees/feature/20261117-ins-redesign` 独立工作区中，分支 `feature/20261117-ins-redesign`。原目录与 3001 原版预览保留，用户已有 CLAUDE.md 与 DESIGN.md 不被覆盖。
+也可以用本地入口脚本，上下键选择或直接带参数：
+
+```bash
+bash deploy/start.sh          # 菜单：本地调试 / 构建预览
+bash deploy/start.sh dev      # Next.js 开发服务器（3002），无平台接口时回退本地数据
+bash deploy/start.sh preview  # 构建并预览静态导出（4179，需要 Python 3）
+```
 
 ## 构建和部署
 
