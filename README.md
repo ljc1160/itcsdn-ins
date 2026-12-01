@@ -25,13 +25,15 @@ npm run build
 
 产物在 `out/`，包含完整页面正文、12 页归档（随内容数量自动变化）、RSS、robots 和站点地图。可部署到 Nginx、Pages 或其他静态托管。Nginx 示例见 `deploy/ins.nginx.conf`，HTTPS 和 DNS 由实际服务器环境配置。
 
-服务器通过 cron 定时执行 `deploy/deploy.sh` 实现自动部署：每天凌晨 5 点比对远程，有新提交才 `git pull` 并重新构建，无更新直接退出。在服务器上执行一次 `crontab -e` 加入：
+服务器上只需执行一次：
 
-```
-0 5 * * * /bin/bash -lc '/home/itcsdn-ins/deploy/deploy.sh' >> /home/itcsdn-ins/deploy/deploy.log 2>&1
+```bash
+cd /home/itcsdn-ins && git pull --ff-only && bash deploy/deploy.sh
 ```
 
-`-l` 让 cron 加载登录环境的 PATH（nvm 安装的 node/npm 需要）。首次配置后，GitHub Actions 抓取并提交数据，次日凌晨自动上线，无需手动部署。
+脚本会自动把每日 05:00 的定时任务写入 crontab（已配置则跳过，旧的同名任务会被替换），随后立即部署一次。之后每天凌晨 5 点自动比对远程，有新提交才 `git pull` 并重新构建，无更新直接退出，日志写入 `deploy/deploy.log`。
+
+cron 通过 `/bin/bash -lc` 加载登录环境的 PATH（nvm 安装的 node/npm 需要）；服务器时区需为北京时间，否则 5 点按服务器时区执行。
 
 Next.js 14 开发模式对 export + 动态参数存在兼容问题，因此 `next.config.mjs` 在开发时使用普通路由渲染，生产构建使用 `output: export`。无需迁移框架或增加数据库。
 
