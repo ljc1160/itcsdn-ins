@@ -2,11 +2,21 @@ const RSSParser = require('rss-parser')
 const fs = require('fs')
 const path = require('path')
 
-const parser = new RSSParser()
+const PER_SOURCE_LIMIT = 50
+const TOTAL_LIMIT = 400
+const TRENDING_URL = 'https://github.com/trending'
+const USER_AGENT = 'Mozilla/5.0 (compatible; itcsdn-ins/1.0; +https://ins.itcsdn.com)'
+
+const parser = new RSSParser({
+  timeout: 15000,
+  headers: {
+    'User-Agent': USER_AGENT,
+    Accept: 'application/atom+xml, application/rss+xml, application/xml, text/xml, */*',
+  },
+})
 
 const RSS_SOURCES = [
-  // 英文源
-  { url: 'https://github.com/explore.atom',                      source: 'GitHub Explore',        category: 'opensource' },
+  // 英文源（GitHub Explore 的 atom 接口已恒定 406，改为解析 trending 页面）
   { url: 'https://news.ycombinator.com/rss',                     source: 'Hacker News',           category: 'news' },
   { url: 'https://www.reddit.com/r/programming.rss',             source: 'Reddit/programming',    category: 'news' },
   { url: 'https://www.reddit.com/r/MachineLearning.rss',         source: 'Reddit/ML',             category: 'ai' },
@@ -21,17 +31,78 @@ const RSS_SOURCES = [
   { url: 'https://www.oschina.net/news/rss',                     source: 'OSCHINA',               category: 'opensource' },
 ]
 
+function pubTime(article) {
+  const t = new Date(article.pubDate).getTime()
+  return isNaN(t) ? 0 : t
+}
+
 function dedup(articles) {
   const seen = new Set()
   const unique = articles.filter(a => {
-    if (seen.has(a.link)) return false
+    if (!a.link || seen.has(a.link)) return false
     seen.add(a.link)
     return true
   })
-  // 按日期降序排列，保留最新 200 条
-  return unique
-    .sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))
-    .slice(0, 400)
+
+  // 先按来源分组，每个源只取最新 50 条，避免 arXiv 这类大 feed 占满全部名额
+  const bySource = new Map()
+  for (const article of unique) {
+    const list = bySource.get(article.source) || []
+    list.push(article)
+    bySource.set(article.source, list)
+  }
+  const capped = []
+  for (const list of bySource.values()) {
+    capped.push(
+      ...list.sort((a, b) => pubTime(b) - pubTime(a)).slice(0, PER_SOURCE_LIMIT)
+    )
+  }
+
+  // 合并后按日期降序，保留最新 400 条
+  return capped.sort((a, b) => pubTime(b) - pubTime(a)).slice(0, TOTAL_LIMIT)
+}
+
+function parseTrending(html, { source, category }) {
+  const now = new Date().toISOString()
+  return [...html.matchAll(/<article class="Box-row">([\s\S]*?)<\/article>/g)]
+    .map(([, block]) => {
+      const heading = block.match(/<h2[\s\S]*?<\/h2>/)?.[0] || ''
+      const repo = heading.match(/href="\/([^"?#]+)"/)?.[1]
+      if (!repo) return null
+      const description = block.match(/<p(?:\s[^>]*)?>([\s\S]*?)<\/p>/)?.[1] || ''
+      const summary = description
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/\s+/g, ' ')
+        .trim()
+      return {
+        title: repo,
+        summary,
+        link: `https://github.com/${repo}`,
+        source,
+        category,
+        pubDate: now,
+      }
+    })
+    .filter(Boolean)
+}
+
+async function fetchTrending({ source, category }) {
+  try {
+    const res = await fetch(TRENDING_URL, {
+      headers: { 'User-Agent': USER_AGENT, Accept: 'text/html' },
+      signal: AbortSignal.timeout(15000),
+    })
+    if (!res.ok) throw new Error(`Status code ${res.status}`)
+    return parseTrending(await res.text(), { source, category })
+  } catch (err) {
+    console.error(`抓取 ${source} 失败:`, err.message)
+    return []
+  }
 }
 
 async function fetchFeed({ url, source, category }) {
@@ -53,8 +124,11 @@ async function fetchFeed({ url, source, category }) {
 
 async function main() {
   console.log('正在抓取 RSS 数据源...')
-  const results = await Promise.all(RSS_SOURCES.map(fetchFeed))
-  const all = results.flat()
+  const [results, trending] = await Promise.all([
+    Promise.all(RSS_SOURCES.map(fetchFeed)),
+    fetchTrending({ source: 'GitHub Trending', category: 'opensource' }),
+  ])
+  const all = [...results.flat(), ...trending]
   const articles = dedup(all)
   const outPath = path.join(__dirname, '..', 'data', 'articles.json')
   fs.writeFileSync(outPath, JSON.stringify(articles, null, 2))
@@ -63,6 +137,13 @@ async function main() {
 
 if (require.main === module) {
   main()
+    // rss-parser 超时只 reject 不销毁请求，残留连接会让进程不退出，
+    // Actions 里会一直挂到 6 小时上限被取消，所以写完必须显式退出
+    .then(() => process.exit(0))
+    .catch(err => {
+      console.error(err)
+      process.exit(1)
+    })
 }
 
-module.exports = { dedup }
+module.exports = { dedup, parseTrending }
