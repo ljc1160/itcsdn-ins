@@ -26,7 +26,8 @@ const RSS_SOURCES = [
   { url: 'http://www.ruanyifeng.com/blog/atom.xml',              source: '阮一峰博客',             category: 'news' },
   { url: 'https://www.v2ex.com/index.xml',                       source: 'V2EX',                  category: 'news' },
   { url: 'https://sspai.com/feed',                               source: '少数派',                 category: 'tools' },
-  { url: 'https://www.infoq.cn/feed',                            source: 'InfoQ 中文',             category: 'news' },
+  // InfoQ 的 feed 把北京时间标成 GMT，需要按 +08:00 重新解析
+  { url: 'https://www.infoq.cn/feed',                            source: 'InfoQ 中文',             category: 'news', utcOffset: 8 },
   { url: 'https://www.cnblogs.com/rss',                          source: '博客园',                 category: 'news' },
   { url: 'https://www.oschina.net/news/rss',                     source: 'OSCHINA',               category: 'opensource' },
 ]
@@ -105,7 +106,17 @@ async function fetchTrending({ source, category }) {
   }
 }
 
-async function fetchFeed({ url, source, category }) {
+function normalizePubDate(value, utcOffset = 0) {
+  if (!value) return ''
+  if (!utcOffset) return value
+  // 去掉源里错误的 GMT 后缀，按真实偏移重新解析
+  const sign = utcOffset > 0 ? '+' : '-'
+  const offset = `${sign}${String(Math.abs(utcOffset)).padStart(2, '0')}00`
+  const date = new Date(`${value.replace(/\s*(GMT|UTC)$/i, '')} ${offset}`)
+  return isNaN(date.getTime()) ? value : date.toISOString()
+}
+
+async function fetchFeed({ url, source, category, utcOffset = 0 }) {
   try {
     const feed = await parser.parseURL(url)
     return feed.items.map(item => ({
@@ -114,7 +125,7 @@ async function fetchFeed({ url, source, category }) {
       link: item.link || '',
       source,
       category,
-      pubDate: item.pubDate || item.isoDate || new Date().toISOString(),
+      pubDate: normalizePubDate(item.pubDate, utcOffset) || item.isoDate || new Date().toISOString(),
     }))
   } catch (err) {
     console.error(`抓取 ${source} 失败:`, err.message)
@@ -146,4 +157,4 @@ if (require.main === module) {
     })
 }
 
-module.exports = { dedup, parseTrending }
+module.exports = { dedup, parseTrending, normalizePubDate }

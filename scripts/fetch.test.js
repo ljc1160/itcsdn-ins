@@ -1,4 +1,4 @@
-const { dedup, parseTrending } = require('./fetch')
+const { dedup, parseTrending, normalizePubDate } = require('./fetch')
 
 test('dedup 移除相同链接的文章', () => {
   const articles = [
@@ -10,6 +10,15 @@ test('dedup 移除相同链接的文章', () => {
   expect(result).toHaveLength(2)
   expect(result[0].link).toBe('https://example.com/1')
   expect(result[1].link).toBe('https://example.com/2')
+})
+
+test('normalizePubDate 修正 InfoQ 把北京时间标成 GMT 的问题', () => {
+  expect(normalizePubDate('Tue, 01 Dec 2026 21:40:58 GMT', 8)).toBe('2026-12-01T13:40:58.000Z')
+})
+
+test('normalizePubDate 无偏移时保持原值', () => {
+  const value = 'Mon, 30 Nov 2026 22:15:02 GMT'
+  expect(normalizePubDate(value)).toBe(value)
 })
 
 test('parseTrending 从 trending 页面提取仓库', () => {
