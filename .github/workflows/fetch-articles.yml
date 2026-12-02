@@ -2,9 +2,13 @@ name: Fetch Articles
 
 on:
   schedule:
-    # 每 6 小时执行一次（UTC 时间 0/6/12/18 点）
-    - cron: '0 0,6,12,18 * * *'
+    # 错开整点，降低 GitHub 调度高峰导致的延迟或丢事件概率
+    - cron: '17 0,6,12,18 * * *'
   workflow_dispatch: # 支持手动触发
+
+concurrency:
+  group: fetch-articles
+  cancel-in-progress: false
 
 jobs:
   fetch:
@@ -27,6 +31,9 @@ jobs:
 
       - name: 抓取文章
         run: npm run fetch
+
+      - name: 校验数据新鲜度
+        run: npm run check:freshness
 
       - name: 提交更新
         run: |

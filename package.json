@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "test": "jest scripts/",
-    "fetch": "node scripts/fetch.js"
+    "fetch": "node scripts/fetch.js",
+    "check:freshness": "node scripts/check-freshness.js"
   },
   "dependencies": {
     "next": "14.2.35",

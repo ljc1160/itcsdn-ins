@@ -141,7 +141,10 @@ async function main() {
   ])
   const all = [...results.flat(), ...trending]
   const articles = dedup(all)
-  const outPath = path.join(__dirname, '..', 'data', 'articles.json')
+  const outPath = process.env.ARTICLES_OUTPUT_PATH
+    ? path.resolve(process.env.ARTICLES_OUTPUT_PATH)
+    : path.join(__dirname, '..', 'data', 'articles.json')
+  fs.mkdirSync(path.dirname(outPath), { recursive: true })
   fs.writeFileSync(outPath, JSON.stringify(articles, null, 2))
   console.log(`完成。已写入 ${articles.length} 篇文章。`)
 }

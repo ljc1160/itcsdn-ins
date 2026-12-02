@@ -3,7 +3,9 @@ import path from 'path'
 import type { Article, OriginalArticle } from '@/types/article'
 
 export function getArticles(): Article[] {
-  const filePath = path.join(process.cwd(), 'data', 'articles.json')
+  const filePath = process.env.ARTICLES_DATA_PATH
+    ? path.resolve(process.cwd(), process.env.ARTICLES_DATA_PATH)
+    : path.join(process.cwd(), 'data', 'articles.json')
   const raw = fs.readFileSync(filePath, 'utf-8')
   return JSON.parse(raw)
 }

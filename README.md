@@ -31,7 +31,7 @@ npm run build
 cd /home/itcsdn-ins && git pull --ff-only && bash deploy/deploy.sh
 ```
 
-脚本会自动把每日 05:00 的定时任务写入 crontab（已配置则跳过，旧的同名任务会被替换），随后立即部署一次。之后每天凌晨 5 点自动比对远程，有新提交才 `git pull` 并重新构建，无更新直接退出，日志写入 `deploy/deploy.log`。
+脚本会自动把每日 05:00 的定时任务写入 crontab（已配置则跳过，旧的同名任务会被替换），随后立即部署一次。之后每天凌晨 5 点自动拉取源码、在本机重新抓取文章、校验数据新鲜度并构建。抓取结果写入 `.cache/` 临时文件，不修改 CI 维护的 `data/articles.json`；抓取或校验失败时不会发布旧数据，日志写入 `deploy/deploy.log`。
 
 cron 通过 `/bin/bash -lc` 加载登录环境的 PATH（nvm 安装的 node/npm 需要）；服务器时区需为北京时间，否则 5 点按服务器时区执行。
 
@@ -49,7 +49,7 @@ Next.js 14 开发模式对 export + 动态参数存在兼容问题，因此 `nex
 - `src/app/fonts/`：仓库已有的本地 Geist，不依赖境外字体服务。
 - `DESIGN.md`：设计规范与本次实施档；继续采用现有白色、slate、Indigo tokens。
 
-采集工作流配置为每 6 小时运行，实际更新取决于任务执行与站点发布；界面呈现每篇文章的原始发布日期。观点及内容版权归原作者。
+GitHub Actions 仍作为每 6 小时的备用采集，并将数据提交到 `main`；ECS 每日部署不再依赖该定时任务是否准时触发。界面呈现每篇文章的原始发布日期。观点及内容版权归原作者。
 
 ## SEO 与迁移
 

@@ -4,12 +4,18 @@
 
 tech-open-hub 是一个 **Next.js 14 静态导出**项目，构建产物为纯静态 HTML/CSS/JS 文件，可部署到任意静态托管平台，无需 Node.js 运行时。
 
-数据流程：
+生产数据流程：
 ```
-GitHub Actions (每小时)
+ECS cron（每日 05:00，主路径）
+  → git pull
+  → npm run fetch（写入 .cache/ 临时文件）
+  → 数据新鲜度校验
+  → npm run build → out/ → Nginx
+
+GitHub Actions（每 6 小时，备用路径）
   → 抓取 RSS 数据
+  → 校验数据新鲜度
   → 更新 data/articles.json 并提交
-  → 触发重新部署（Cloudflare Pages 自动检测到 GitHub 推送）
 ```
 
 ---
@@ -209,10 +215,9 @@ server {
 
 ### 数据更新
 
-自托管时，GitHub Actions 无法自动触发服务器重新部署。可选方案：
+`deploy/deploy.sh` 会自动安装每日 05:00 的 cron。任务在 ECS 本地抓取 RSS 到 `.cache/ins-articles.json`，校验最新文章时间不超过 8 小时，再构建 `out/`。因此 GitHub 定时事件延迟或丢失时，主站仍会在每天 05:00 更新；抓取或校验失败时任务直接退出，保留上一次成功构建。
 
-- **手动部署**：定期拉取仓库并重新构建
-- **Webhook**：在 GitHub 仓库添加 Webhook，推送时自动触发服务器脚本执行构建
+GitHub Actions 继续作为备用采集，每 6 小时提交 `data/articles.json`。为避免整点调度高峰，cron 使用 UTC `17 0,6,12,18 * * *`。
 
 ---
 
@@ -249,7 +254,7 @@ npx serve out
 
 ## GitHub Actions 数据抓取
 
-现有 `.github/workflows/fetch.yml` 每小时自动执行：
+现有 `.github/workflows/fetch-articles.yml` 每 6 小时自动执行：
 
 1. 抓取以下 RSS 源：
    - GitHub Explore（开源项目）
