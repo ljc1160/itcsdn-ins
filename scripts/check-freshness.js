@@ -5,7 +5,7 @@ const DEFAULT_MAX_AGE_HOURS = 8
 
 function assertFresh(articles, { now = Date.now(), maxAgeHours = DEFAULT_MAX_AGE_HOURS } = {}) {
   const latest = articles.reduce((value, article) => {
-    const publishedAt = new Date(article.pubDate).getTime()
+    const publishedAt = new Date(article.fetchedAt || article.pubDate).getTime()
     return Number.isFinite(publishedAt) ? Math.max(value, publishedAt) : value
   }, 0)
 

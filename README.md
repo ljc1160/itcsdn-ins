@@ -31,7 +31,7 @@ npm run build
 cd /home/itcsdn-ins && git pull --ff-only && bash deploy/deploy.sh
 ```
 
-脚本会自动把每日 05:00 的定时任务写入 crontab（已配置则跳过，旧的同名任务会被替换），随后立即部署一次。之后每天凌晨 5 点自动拉取源码、在本机重新抓取文章、校验数据新鲜度并构建。抓取结果写入 `.cache/` 临时文件，不修改 CI 维护的 `data/articles.json`；抓取或校验失败时不会发布旧数据，日志写入 `deploy/deploy.log`。
+脚本会自动把每日 05:00 的定时任务写入 crontab（已配置则跳过，旧的同名任务会被替换），随后立即部署一次。之后每天凌晨 5 点自动拉取源码、在本机重新抓取文章、校验数据新鲜度并构建。抓取结果写入 `.cache/` 临时文件，不修改 CI 维护的 `data/articles.json`；单个来源失败时沿用 `data/articles.json` 中该来源的旧数据，整体抓取或新鲜度校验失败时保留上一次成功构建。日志会输出成功刷新的来源数量与沿用旧数据的来源，写入 `deploy/deploy.log`。
 
 cron 通过 `/bin/bash -lc` 加载登录环境的 PATH（nvm 安装的 node/npm 需要）；服务器时区需为北京时间，否则 5 点按服务器时区执行。
 
@@ -49,7 +49,7 @@ Next.js 14 开发模式对 export + 动态参数存在兼容问题，因此 `nex
 - `src/app/fonts/`：仓库已有的本地 Geist，不依赖境外字体服务。
 - `DESIGN.md`：设计规范与本次实施档；继续采用现有白色、slate、Indigo tokens。
 
-GitHub Actions 仍作为每 6 小时的备用采集，并将数据提交到 `main`；ECS 每日部署不再依赖该定时任务是否准时触发。界面呈现每篇文章的原始发布日期。观点及内容版权归原作者。
+GitHub Actions 仍作为每 6 小时的备用采集，并将数据提交到 `main`；ECS 每日部署不再依赖该定时任务是否准时触发。GitHub Trending 页面只有榜单日期，没有每篇文章的发布时间，因此列表使用北京时间当天零点排序，并单独记录实际抓取时间用于新鲜度判断。界面呈现每篇文章的发布日期。观点及内容版权归原作者。
 
 ## SEO 与迁移
 

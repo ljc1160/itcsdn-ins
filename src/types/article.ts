@@ -5,6 +5,7 @@ export interface Article {
   source: string
   category: 'ai' | 'opensource' | 'news' | 'general' | 'tools'
   pubDate: string
+  fetchedAt?: string
 }
 
 export interface OriginalArticle {

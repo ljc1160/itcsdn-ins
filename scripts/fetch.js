@@ -4,6 +4,7 @@ const path = require('path')
 
 const PER_SOURCE_LIMIT = 50
 const TOTAL_LIMIT = 400
+const FETCH_CONCURRENCY = 4
 const TRENDING_URL = 'https://github.com/trending'
 const USER_AGENT = 'Mozilla/5.0 (compatible; itcsdn-ins/1.0; +https://ins.itcsdn.com)'
 
@@ -37,6 +38,17 @@ function pubTime(article) {
   return isNaN(t) ? 0 : t
 }
 
+function chinaDayStart(value = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(value))
+  const part = type => parts.find(item => item.type === type)?.value
+  return new Date(`${part('year')}-${part('month')}-${part('day')}T00:00:00+08:00`).toISOString()
+}
+
 function dedup(articles) {
   const seen = new Set()
   const unique = articles.filter(a => {
@@ -63,8 +75,9 @@ function dedup(articles) {
   return capped.sort((a, b) => pubTime(b) - pubTime(a)).slice(0, TOTAL_LIMIT)
 }
 
-function parseTrending(html, { source, category }) {
-  const now = new Date().toISOString()
+function parseTrending(html, { source, category, now = new Date() }) {
+  const fetchedAt = new Date(now).toISOString()
+  const pubDate = chinaDayStart(now)
   return [...html.matchAll(/<article class="Box-row">([\s\S]*?)<\/article>/g)]
     .map(([, block]) => {
       const heading = block.match(/<h2[\s\S]*?<\/h2>/)?.[0] || ''
@@ -86,7 +99,8 @@ function parseTrending(html, { source, category }) {
         link: `https://github.com/${repo}`,
         source,
         category,
-        pubDate: now,
+        pubDate,
+        fetchedAt,
       }
     })
     .filter(Boolean)
@@ -99,11 +113,32 @@ async function fetchTrending({ source, category }) {
       signal: AbortSignal.timeout(15000),
     })
     if (!res.ok) throw new Error(`Status code ${res.status}`)
-    return parseTrending(await res.text(), { source, category })
+    return { articles: parseTrending(await res.text(), { source, category }) }
   } catch (err) {
-    console.error(`抓取 ${source} 失败:`, err.message)
-    return []
+    console.error(`抓取 ${source} 失败:`, errorMessage(err))
+    return { articles: [] }
   }
+}
+
+function errorMessage(err) {
+  return err?.message || err?.code || String(err)
+}
+
+async function mapLimited(items, limit, mapper) {
+  const results = new Array(items.length)
+  let next = 0
+
+  async function worker() {
+    while (next < items.length) {
+      const index = next++
+      results[index] = await mapper(items[index])
+    }
+  }
+
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, () => worker())
+  )
+  return results
 }
 
 function normalizePubDate(value, utcOffset = 0) {
@@ -119,16 +154,49 @@ function normalizePubDate(value, utcOffset = 0) {
 async function fetchFeed({ url, source, category, utcOffset = 0 }) {
   try {
     const feed = await parser.parseURL(url)
-    return feed.items.map(item => ({
-      title: item.title || '',
-      summary: item.contentSnippet || item.summary || '',
-      link: item.link || '',
-      source,
-      category,
-      pubDate: normalizePubDate(item.pubDate, utcOffset) || item.isoDate || new Date().toISOString(),
-    }))
+    return {
+      articles: feed.items.map(item => ({
+        title: item.title || '',
+        summary: item.contentSnippet || item.summary || '',
+        link: item.link || '',
+        source,
+        category,
+        pubDate: normalizePubDate(item.pubDate, utcOffset) || item.isoDate || new Date().toISOString(),
+      })),
+    }
   } catch (err) {
-    console.error(`抓取 ${source} 失败:`, err.message)
+    console.error(`抓取 ${source} 失败:`, errorMessage(err))
+    return { articles: [] }
+  }
+}
+
+function mergeBySource(freshArticles, previousArticles, sources) {
+  const freshBySource = groupBySource(freshArticles)
+  const previousBySource = groupBySource(previousArticles)
+  const merged = []
+
+  for (const source of sources) {
+    const fresh = freshBySource.get(source)
+    merged.push(...(fresh?.length ? fresh : previousBySource.get(source) || []))
+  }
+
+  return dedup(merged)
+}
+
+function groupBySource(articles) {
+  const grouped = new Map()
+  for (const article of articles) {
+    const list = grouped.get(article.source) || []
+    list.push(article)
+    grouped.set(article.source, list)
+  }
+  return grouped
+}
+
+function readArticles(filePath) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'))
+  } catch {
     return []
   }
 }
@@ -136,14 +204,25 @@ async function fetchFeed({ url, source, category, utcOffset = 0 }) {
 async function main() {
   console.log('正在抓取 RSS 数据源...')
   const [results, trending] = await Promise.all([
-    Promise.all(RSS_SOURCES.map(fetchFeed)),
+    mapLimited(RSS_SOURCES, FETCH_CONCURRENCY, fetchFeed),
     fetchTrending({ source: 'GitHub Trending', category: 'opensource' }),
   ])
-  const all = [...results.flat(), ...trending]
-  const articles = dedup(all)
   const outPath = process.env.ARTICLES_OUTPUT_PATH
     ? path.resolve(process.env.ARTICLES_OUTPUT_PATH)
     : path.join(__dirname, '..', 'data', 'articles.json')
+  const fallbackPath = process.env.ARTICLES_FALLBACK_PATH
+    ? path.resolve(process.env.ARTICLES_FALLBACK_PATH)
+    : outPath
+  const previous = readArticles(fallbackPath)
+  const sources = [...RSS_SOURCES.map(source => source.source), 'GitHub Trending']
+  const freshArticles = [...results.flatMap(result => result.articles), ...trending.articles]
+  const refreshedSources = new Set(freshArticles.map(article => article.source))
+  const missingSources = sources.filter(source => !refreshedSources.has(source))
+  console.log(`本轮刷新来源 ${refreshedSources.size}/${sources.length}`)
+  if (missingSources.length) {
+    console.warn(`以下来源沿用旧数据：${missingSources.join('、')}`)
+  }
+  const articles = mergeBySource(freshArticles, previous, sources)
   fs.mkdirSync(path.dirname(outPath), { recursive: true })
   fs.writeFileSync(outPath, JSON.stringify(articles, null, 2))
   console.log(`完成。已写入 ${articles.length} 篇文章。`)
@@ -160,4 +239,4 @@ if (require.main === module) {
     })
 }
 
-module.exports = { dedup, parseTrending, normalizePubDate }
+module.exports = { chinaDayStart, dedup, mergeBySource, parseTrending, normalizePubDate }

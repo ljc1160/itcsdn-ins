@@ -37,6 +37,7 @@ main() {
   # CI 数据文件由 GitHub Actions 维护；构建使用独立临时文件，避免定时任务弄脏工作区。
   export ARTICLES_OUTPUT_PATH="$BUILD_DATA_FILE"
   export ARTICLES_DATA_PATH="$BUILD_DATA_FILE"
+  export ARTICLES_FALLBACK_PATH="$PWD/data/articles.json"
   npm run fetch
   npm run check:freshness
 

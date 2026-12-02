@@ -215,7 +215,9 @@ server {
 
 ### 数据更新
 
-`deploy/deploy.sh` 会自动安装每日 05:00 的 cron。任务在 ECS 本地抓取 RSS 到 `.cache/ins-articles.json`，校验最新文章时间不超过 8 小时，再构建 `out/`。因此 GitHub 定时事件延迟或丢失时，主站仍会在每天 05:00 更新；抓取或校验失败时任务直接退出，保留上一次成功构建。
+`deploy/deploy.sh` 会自动安装每日 05:00 的 cron。任务在 ECS 本地抓取 RSS 到 `.cache/ins-articles.json`，校验最新抓取时间不超过 8 小时，再构建 `out/`。因此 GitHub 定时事件延迟或丢失时，主站仍会在每天 05:00 更新。单个来源失败时，任务沿用 `data/articles.json` 中该来源的旧数据，并继续构建；整体抓取或校验失败时任务直接退出，保留上一次成功构建。
+
+GitHub Trending 页面不提供逐项发布时间。抓取脚本用北京时间当天零点作为榜单的 `pubDate`，另用 `fetchedAt` 记录实际抓取时间，避免同批项目使用抓取时刻后占满按发布时间排序的首页。
 
 GitHub Actions 继续作为备用采集，每 6 小时提交 `data/articles.json`。为避免整点调度高峰，cron 使用 UTC `17 0,6,12,18 * * *`。
 
@@ -257,12 +259,14 @@ npx serve out
 现有 `.github/workflows/fetch-articles.yml` 每 6 小时自动执行：
 
 1. 抓取以下 RSS 源：
-   - GitHub Explore（开源项目）
+   - GitHub Trending（开源项目）
    - Hacker News（技术资讯）
    - Reddit/programming（技术资讯）
    - Reddit/MachineLearning（AI）
    - arXiv AI（AI 论文）
-2. 去重后保留最新 200 条，写入 `data/articles.json`
+   - HuggingFace Blog（AI）
+   - 阮一峰博客、V2EX、少数派、InfoQ 中文、博客园、OSCHINA（中文技术内容）
+2. 按来源各保留最新 50 条，再按发布时间合并，最多写入 400 条
 3. 自动提交到 `main` 分支
 
 > 可在 GitHub 仓库 Actions 页面手动触发该 Workflow。

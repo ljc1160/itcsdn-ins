@@ -1,4 +1,10 @@
-const { dedup, parseTrending, normalizePubDate } = require('./fetch')
+const {
+  chinaDayStart,
+  dedup,
+  mergeBySource,
+  parseTrending,
+  normalizePubDate,
+} = require('./fetch')
 
 test('dedup 移除相同链接的文章', () => {
   const articles = [
@@ -32,6 +38,39 @@ test('parseTrending 从 trending 页面提取仓库', () => {
   expect(result[0].title).toBe('owner/repo')
   expect(result[0].link).toBe('https://github.com/owner/repo')
   expect(result[0].summary).toBe('一个 示例 & 仓库')
+})
+
+test('GitHub Trending 使用当天日期，不把抓取时间当作发布时间', () => {
+  const now = new Date('2026-12-02T06:30:00Z')
+  const result = parseTrending(
+    `<article class="Box-row"><h2><a href="/owner/repo">owner / repo</a></h2></article>`,
+    { source: 'GitHub Trending', category: 'opensource', now }
+  )
+
+  expect(result[0].pubDate).toBe('2026-12-01T16:00:00.000Z')
+  expect(result[0].fetchedAt).toBe('2026-12-02T06:30:00.000Z')
+})
+
+test('chinaDayStart 返回北京时间当天零点', () => {
+  expect(chinaDayStart(new Date('2026-12-02T06:30:00Z'))).toBe('2026-12-01T16:00:00.000Z')
+})
+
+test('失败来源沿用上一份数据，已成功来源使用新数据', () => {
+  const fresh = [
+    { title: 'new', link: 'https://example.com/new', source: 'OSCHINA', pubDate: '' },
+  ]
+  const previous = [
+    { title: 'old', link: 'https://example.com/old', source: 'V2EX', pubDate: '' },
+    { title: 'old OSCHINA', link: 'https://example.com/old-oschina', source: 'OSCHINA', pubDate: '' },
+    { title: 'removed source', link: 'https://example.com/removed', source: 'Old', pubDate: '' },
+  ]
+
+  const result = mergeBySource(fresh, previous, ['OSCHINA', 'V2EX'])
+
+  expect(result.map(article => article.link)).toEqual([
+    'https://example.com/new',
+    'https://example.com/old',
+  ])
 })
 
 test('dedup 每个来源最多保留最新 50 篇', () => {
