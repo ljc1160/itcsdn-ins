@@ -62,4 +62,6 @@ GitHub Actions 仍作为每 6 小时的备用采集，并将数据提交到 `mai
 
 ## 原创专栏
 
-在 ITCSDN 管理平台的「原创专栏」维护文章。首页与 `/columns` 在生产构建时调用 `GET /api/public/ins/articles`，默认连接同机 Console API（`http://127.0.0.1:5078`）。跨机器部署可用 `PLATFORM_API_ORIGIN` 指定 API 地址。读取失败会中止构建。发布、下架或更改首页精选后，重新构建并部署即可更新页面。使用 `npm run dev` 且未配置 API 时，页面使用仓库内的原有精选作为预览数据。
+在 ITCSDN 管理平台的「原创专栏」维护文章。首页与 `/columns` 首屏使用构建时读取的数据，页面加载后由浏览器直接请求 `GET /api/public/ins/articles` 刷新，因此发布、下架或修改导读后刷新页面即可生效，不需要等待再次构建。
+
+构建阶段可用 `PLATFORM_API_ORIGIN` 指定初始数据来源；浏览器运行阶段默认连接 `https://api.itcsdn.com`，可通过 `NEXT_PUBLIC_PLATFORM_API_ORIGIN` 覆盖。Console API 的公开只读 CORS 自动允许 `https://*.itcsdn.com`，本站及后续子站无需单独配置。接口不可达时保留首屏数据；首次构建没有数据时显示空状态。

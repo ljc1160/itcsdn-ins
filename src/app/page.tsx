@@ -1,8 +1,7 @@
-import Link from 'next/link'
 import { getArticles, getOriginalArticles } from '@/lib/articles'
 import { pageMetadata } from '@/lib/site'
-import { CuratedCard } from '@/components/CuratedCard'
 import { ArticleExplorer } from '@/components/ArticleExplorer'
+import { FeaturedOriginalArticles } from '@/components/OriginalArticles'
 export const metadata = pageMetadata(
   'AI 前沿、开源项目与开发者资讯',
   'INS 技术雷达聚合人工智能、开源项目、开发工具与技术社区内容，支持关键词搜索与信源筛选，帮助开发者发现值得阅读的技术动态。',
@@ -10,7 +9,9 @@ export const metadata = pageMetadata(
 )
 export default async function Home() {
   const articles = getArticles()
-  const curated = (await getOriginalArticles()).filter((article) => article.isFeatured).slice(0, 3)
+  const initialCurated = (await getOriginalArticles())
+    .filter((article) => article.isFeatured)
+    .slice(0, 3)
   return (
     <>
       <section className="home-hero">
@@ -74,19 +75,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
-      {curated.length > 0 && (
-        <section className="curated-section" aria-labelledby="curated-title">
-          <div className="section-heading">
-            <h2 id="curated-title">值得慢读</h2>
-            <Link className="text-link" href="/columns">查看全部原创文章 →</Link>
-          </div>
-          <div className="curated-grid">
-            {curated.map((item) => (
-              <CuratedCard key={item.link} item={item} />
-            ))}
-          </div>
-        </section>
-      )}
+      <FeaturedOriginalArticles initialArticles={initialCurated} />
       <ArticleExplorer articles={articles} />
     </>
   )

@@ -26,7 +26,7 @@ esac
 [[ -x node_modules/.bin/next ]] || npm ci
 
 if [[ "$action" == dev ]]; then
-  printf '本地地址：http://127.0.0.1:3002/（以终端输出为准）。原创专栏直连 api.itcsdn.com，不可达时显示空占位。按 Ctrl+C 停止。\n'
+  printf '本地地址：http://127.0.0.1:3002/（以终端输出为准）。原创专栏首屏后直接刷新 api.itcsdn.com。按 Ctrl+C 停止。\n'
   exec npm run dev -- --port 3002
 fi
 
