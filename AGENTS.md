@@ -39,6 +39,14 @@ data/              # JSON 数据文件（由 GitHub Actions 写入，勿手动�
 scripts/           # 自动化脚本
 ```
 
+## 🔌 原创专栏接口
+
+`/columns` 与首页「值得慢读」首屏在构建时读取 `https://api.itcsdn.com/api/public/ins/articles`（`PLATFORM_API_ORIGIN` 可覆盖），页面加载后由客户端再次直接请求同一公开接口，使用 `NEXT_PUBLIC_PLATFORM_API_ORIGIN` 指定运行阶段地址。
+
+- 构建阶段 fetch 不要加 `cache: 'no-store'`：路由会变动态，与 `output: 'export'` 冲突，页面不生成；客户端刷新必须使用 `cache: 'no-store'`。
+- Next 的 fetch 缓存跨构建保留；部署脚本构建前清 `.next`，否则复用旧文章数据。
+- Console API 的公开只读 CORS 自动允许 `https://*.itcsdn.com`，新增子站无需改配置或重启。
+
 ## 📋 文档规范
 
 见 `docs/00-base/docs-convention.md`

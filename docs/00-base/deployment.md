@@ -6,16 +6,15 @@ tech-open-hub 是一个 **Next.js 14 静态导出**项目，构建产物为纯�
 
 生产数据流程：
 ```
-ECS cron（每日 05:00，主路径）
-  → git pull
+GitHub Actions（每 6 小时，主采集路径）
+  → 抓取 RSS 数据
+  → 更新 data/articles.json 并提交
+
+ECS cron（每日 05:00，主部署路径 + 尽力补抓）
+  → git pull（包含 Actions 数据）
   → npm run fetch（写入 .cache/ 临时文件）
   → 数据新鲜度校验
   → npm run build → out/ → Nginx
-
-GitHub Actions（每 6 小时，备用路径）
-  → 抓取 RSS 数据
-  → 校验数据新鲜度
-  → 更新 data/articles.json 并提交
 ```
 
 ---
@@ -215,11 +214,15 @@ server {
 
 ### 数据更新
 
-`deploy/deploy.sh` 会自动安装每日 05:00 的 cron。任务在 ECS 本地抓取 RSS 到 `.cache/ins-articles.json`，校验最新抓取时间不超过 8 小时，再构建 `out/`。因此 GitHub 定时事件延迟或丢失时，主站仍会在每天 05:00 更新。单个来源失败时，任务沿用 `data/articles.json` 中该来源的旧数据，并继续构建；整体抓取或校验失败时任务直接退出，保留上一次成功构建。
+GitHub Actions 是主采集路径，每 6 小时更新 `data/articles.json`。`deploy/deploy.sh` 会自动安装每日 05:00 的主部署任务：先拉取包含 Actions 数据的仓库，再尽力在 ECS 本地补抓 RSS 到 `.cache/ins-articles.json`，校验最新抓取时间不超过 8 小时，最后构建 `out/`。ECS 访问境外来源可能集中超时，单个来源失败时任务沿用 `data/articles.json` 中该来源的旧数据并继续构建；整体抓取或校验失败时任务直接退出，保留上一次成功构建。
+
+排查线上内容未更新时，不能仅凭 GitHub Actions 已有数据提交或 `deploy/deploy.log` 末尾内容判断部署状态。应同时核对仓库提交、ECS 当前 `HEAD`、日志中本次执行的开始时间，以及线上文件 `Last-Modified`，确认新版本已构建并部署。
+
+`数据新鲜度正常` 只表示全局最新 `fetchedAt` 或 `pubDate` 未超过阈值，不代表全部来源刷新成功。检查采集完整度时，同时查看 `本轮刷新来源 X/12` 和 `以下来源沿用旧数据`。
 
 GitHub Trending 页面不提供逐项发布时间。抓取脚本用北京时间当天零点作为榜单的 `pubDate`，另用 `fetchedAt` 记录实际抓取时间，避免同批项目使用抓取时刻后占满按发布时间排序的首页。
 
-GitHub Actions 继续作为备用采集，每 6 小时提交 `data/articles.json`。为避免整点调度高峰，cron 使用 UTC `17 0,6,12,18 * * *`。
+为避免整点调度高峰，GitHub Actions 的 cron 使用 UTC `17 0,6,12,18 * * *`。
 
 ---
 
