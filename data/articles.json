@@ -1,51 +1,835 @@
 [
   {
-    "title": "[分享创造] 做了个 App 叫 PolyCast，可以用中文听国外的优质播客",
-    "summary": "大家好，分享一下最近自己做的一款产品，叫 PolyCast，可以直接用中文收听国外的播客。\n做这个产品的初衷其实挺简单的。\n平时挺喜欢看一些国外科技圈、创业者的访谈，尤其是最近这两年 AI 发展太快了，很多有意思的观点，最早都是从这些人的播客访谈里传出来的。\n比如 Lex Fridman、Lenny's Podcast、All-In Podcast、Modern Wisdom 这些节目，经常能请到一些非常厉害的嘉宾。\n但有个问题，一集动不动就是两三个小时，而且还是全英文的。\n看英文技术文档还行，连续听两个小时的英文访谈，对我来说实在是有点费劲 😂\n尤其是下班回家的路上，我只是想听听大佬们在聊什么，没打算练英语听力。\n当然，现在用 AI 总结一期播客也很方便，几分钟就能看完。\n很多时候播客里最有意思的东西，恰恰是那些被总结掉的细节。嘉宾随口讲起的一段往事，或者几个人的争论。\n这些东西才是我喜欢听播客的原因。\n于是就有了 PolyCast。\n我希望当我们想听国外的优质播客时，也能像平时打开小宇宙听中文播客一样简单。\n目前 PolyCast 主要做了这么几件事\nAI 中文译制，把国外播客翻译成中文音频，直接用中文听完整的访谈。\n多说话人识别，区分主持人和不同嘉宾，尽量保留原本的对话节奏。\n双语字幕，遇到感兴趣的内容，可以对照原文，也可以点击字幕跳转收听。\n中英文自由切换，想听听嘉宾原话是怎么说的，随时可以切回原声。\n双语交替播放，一句英文一句中文，顺便也能拿来练练听力。\n分享几期最近译制的节目\n有几期我觉得挺有意思的，应该也有不少人感兴趣。\nLenny's Podcast：Claude Code 创始人 Boris Cherny 聊 AI 编程，以及当自己的代码 100% 都由 AI 编写之后，程序员还需要做什么。\nModern Wisdom：纳瓦尔聊财富、幸福，以及如果人生能够重来一次，他会做出哪些不同的选择。\nHuberman Lab：《深度工作》的作者 Cal Newport 聊如何在这个注意力越来越稀缺的时代保持专注。\n最近也把网页版做出来了，大家可以直接打开试试中文译制的效果。\n🎧 Claude Code 创始人 Boris Cherny 的中文访谈\n🌐 官网：https://polycastfm.com\n🍎 App Store：PolyCast 播客翻译\n给朋友们准备了一点福利 🎁\n这次给大家准备了 100 个体验名额，先到先得，可以自己挑选感兴趣的节目进行译制。\n邀请码：CAST\n领取方式：\n下载 PolyCast，注册并登录。\n打开「我的 → 邀请好友 → 填写邀请码」。\n输入 CAST，即可领取。\n大家可以拿自己一直想听、却因为语言问题没听下去的节目试试看。\n目前产品还在持续迭代，AI 翻译和配音也还有不少可以改进的地方，很想邀请喜欢听播客朋友们体验一下，有什么问题欢迎直接吐槽。\n另外，也想借这个帖子收集一下大家的播客推荐。\n可以直接在评论区留下节目名字，我也好参考一下接下来优先译制哪些节目。",
-    "link": "https://www.v2ex.com/t/1266947#reply0",
+    "title": "[分享创造] 用 Rust 写了一个轻量级开源堡垒机 HopFort，单二进制支持 Web SSH/RDP 与原生网关",
+    "summary": "平时维护几十台 Linux 和 Windows 服务器，之前用过几款主流开源堡垒机，体量大的那几款组件太多、内存占用偏高；轻量的用起来顺手，但又缺一些我个人比较在意的细节（比如原生 SSH 网关热开关、复合命令防绕过拦截、终端录像关键词跳转定位）。\n前阵子干脆用 Rust + React 自己写了一套，命名为 HopFort，采用 Apache-2.0 协议开源，目前刚整理完 v0.1.0，发到「分享创造」请大家看看。\nGitHub：https://github.com/shuguang/hopfort\nGitee 镜像：https://gitee.com/shuguang/hopfort\n使用手册：https://hopfort.busoft.cn/docs/\n架构与设计取舍\n目标很明确：把部署复杂度和内存占用压到最低，但不牺牲核心审计与管控能力。\n后端：Rust（Axum + Tokio + SQLx + russh），通过 rust-embed 把编译后的 React 前端直接打包进单一二进制。\n外部依赖：只需要 PostgreSQL 16+ 和 Apache guacd，整套服务共 3 个容器，不依赖 Redis、消息队列或目标主机 Agent。\n刻意克制的功能边界：v0.1.0 只保留了日常高频使用的核心链路，把凭据自动轮换这类重型扩展模块暂时抽离，保持主程序简单可控。\n主要功能\n双入口统一鉴权\nWeb 工作台：支持 SSH（多标签分屏、SFTP 侧边栏、批量命令广播、参数化命令模板）、Windows RDP（虚拟盘传文件）、VNC、Telnet。\n原生 SSH/SFTP 网关（:2222）：支持本地 OpenSSH / Xshell / iTerm2 直接连接，支持交互式 TUI 选机菜单（ssh -p 2222 user@host）和直连语法（ssh -p 2222 'user#root#web-01'@host）。网关支持在后台设置中真实热启停，不用时直接释放端口监听。\n权限与安全基线\n凭据由 AES-256-GCM 信封加密托管在凭据保险箱中，不向终端用户暴露真实密码/私钥。\nRBAC 管理权限 + 访问策略（按用户/组/部门授权到资产与账号，支持有效期、文件上传下载/剪贴板/端口转发细分控制），带用户权限反查视图。\n支持 TOTP 动态口令、Passkey（WebAuthn 免密登录）、高危操作二次验证及动态防拍水印。\n高危命令拦截与沙箱预演\n还原终端编辑态命令并解析管道、复合命令与命令替换，支持按策略分级执行放行、告警、二次确认、拒绝或断开会话；后台内置沙箱页面可直接预演规则命中效果。\n录像检索与实时监看\nSSH 终端录像支持全文检索关键词并直接跳转到命中时间点播放；RDP 图形录像支持流式渐进加载与倍速回放；在线 SSH / RDP 会话均支持实时只读监看和强制断开。\n快速试用\n提供了交互式安装脚本（兼容 Docker Compose 与 Podman Compose），自动检测环境并生成所需密钥：\ncurl -fsSL https://hopfort.busoft.cn/scripts/install.sh -o install.sh && bash install.sh\n\n也可以直接克隆源码用 docker compose up -d --build 或 podman compose up -d --build 本地编译运行。默认监听 HTTP，公网使用建议前置 Nginx/Caddy 开启 HTTPS 与 WebSocket 转发。\n刚发布第一个公开版本，界面和文档目前以中文为主。欢迎大家试用，如果遇到部署问题或有任何改进建议，直接在回复里提或者发 GitHub Issue 都可以，都会认真跟进。",
+    "link": "https://www.v2ex.com/t/1267090#reply0",
     "source": "V2EX",
     "category": "news",
-    "pubDate": "2026-12-23T06:13:11.000Z"
+    "pubDate": "2026-12-23T13:51:35.000Z"
   },
   {
-    "title": "[推广] gpt 简直夯爆了",
-    "summary": "rsiai.net\n有需要的朋友请来",
-    "link": "https://www.v2ex.com/t/1266946#reply0",
+    "title": "[分享创造] 使用 OpenList 统一管理夸克/迅雷/百度多网盘资源，一条命令三盘同步上传",
+    "summary": "上一篇文章分享了自己的多网盘资源索引站「盘宝」，实际整理资源时发现最费时间的是上传环节，每次本地整理完一个素材包，都要开三个网盘客户端分别建目录、拖文件、等上传，特别心累。\n后来直接用 OpenList（本地原生二进制）+ 一个零第三方依赖的 Node.js 脚本 把这套流程打通了，现在整理完本地目录，一条命令就能自动打包并三盘并发上传，记录一下。\n\n以下是 Gemini Neon 操作，如果你也想这么做，可以直接把这篇文章贴给他。\n一、本地直接起 OpenList\n不想为了传文件常驻 Docker，直接下载了 OpenList 的原生二进制放到 ~/.local/bin/openlist，写了个简单的启动脚本 pnpm pan:server：\nBIN=\"${HOME}/.local/bin/openlist\"\nDATA_DIR=\"${HOME}/.openlist/data\"\nmkdir -p \"${DATA_DIR}\"\nexec \"${BIN}\" server --data \"${DATA_DIR}\"\n\n本地 http://127.0.0.1:5244 监听，不暴露公网，分别配置夸克、百度和迅雷三个网盘。\n\n具体配置可以看官方文档：https://doc.oplist.org.cn/，OpenList 官方支持几十种存储，百度的话比较方便，可以走官方授权；夸克、迅雷都比较绕，但有耐心的 AI 加持，跟着官方文档走即可。\n二、调用 OpenList API 写一键并发上传脚本\n核心逻辑全在一个 300 行左右的原生 Node ESM 脚本（scripts/pan-upload.mjs）里，没引任何第三方库，直接用 Node 内置 fetch + fs.createReadStream 调 OpenList 的四个接口：\nPOST /api/auth/login：用 .pan-upload.env 里的配置登录拿 Token；\nPOST /api/fs/list：做 pnpm pan:check 自检，确认 OpenList 连通和 /夸克、/迅雷、/百度 挂载正常；\nPOST /api/fs/mkdir：按目标路径（默认 /夸克/盘宝资源、/迅雷/盘宝资源、/百度/盘宝资源）自动递归建好目录；\nPUT /api/fs/put：流式上传文件（关键请求头：File-Path: encodeURIComponent(remoteFullPath)、Content-Length、As-Task: false，Node fetch 传 stream 记得带 duplex: 'half'），外层直接用 Promise.all 对三个网盘目标并发跑。\n日常工作流就变成三条命令：\npnpm pan:check                                # 检查本地 OpenList 和三盘挂载状态\npnpm pan:up \"./downloads/某个资源包\" --pack --dry-run  # 先看打包清单和体积\npnpm pan:up \"./downloads/某个资源包\" --pack    # 自动打包 + 夸克/迅雷/百度三盘并发上传\n\n传完后去各网盘 App 点一下分享，把三段分享文案直接粘到盘宝后台的「一键解析填入」框里，正则自动拆出网盘类型、链接和提取码就能发布。\n最后欢迎访问～：https://panbao.party/?from=v2ex",
+    "link": "https://www.v2ex.com/t/1267089#reply0",
     "source": "V2EX",
     "category": "news",
-    "pubDate": "2026-12-23T06:09:08.000Z"
+    "pubDate": "2026-12-23T13:50:06.000Z"
   },
   {
-    "title": "[问与答] 两个月前还在劝大家别换车，昨天老婆给我换了辆 SU7",
-    "summary": "前情提要：考虑再三，我发现，不换车最省钱\n本来我是计划 all in QQQ，骑电动车上下班，能省就省，早日实现财富自由。\n由于油价太高，我的老宝马基本上不开。结果就是老婆整天坐着我的电动车，风里来，雨里去。\n最近这边下了场雪，一早上摔了两跤，晚上跟老婆说了这件事。\n第二天她就约好了上门试驾，说我每次经过小米都要跟她念叨 SU7，干脆直接帮我做主买了。\n当时敷衍着说了 OK，晚上回家又默默算了下经济账，感觉怎么都不划算。结果引起老婆暴怒，为了平息怒火，我只好妥协。\n最终方案是老宝马尽快出掉，剩下的钱她来 cover，车写我的名字。\n昨天试驾完，当场下定。\n夜里我难过得睡不着，感觉自己离财富自由又远了一步。\n老婆开导我到凌晨 3 点：\n钱可以买来很多东西，但买不回青春。\n她也想做个好看的发型，穿着美美的裙子跟我出去玩，而不是戴着头盔、穿着骑行服，陪我风吹日晒。\n有次在地库，我给她看别人的自动泊车。她当时就在想，我们也应该拥有。\n好像有点道理，财富自由的目的，就是为了更好的生活质量。\n不能为了将来的幸福，把现在的幸福也省掉了。\n现在已经释然了，坐等下周提车，度日如年。",
-    "link": "https://www.v2ex.com/t/1266945#reply14",
-    "source": "V2EX",
+    "title": "算一笔 KV Cache 账：对智能体 Live-Compact 上下文压缩的合理怀疑 - 冷豪",
+    "summary": "【摘要】在 1:50:200 的推理计费结构下，重写前缀触发的缓存重算代价常常吞掉压缩省下的命中成本。本文用盈亏平衡公式拆解 live-compact 的适用边界，给出入窗前拦截优先的治理排序与闭环评测方案。 阅读全文",
+    "link": "https://www.cnblogs.com/learnhow/p/24060238",
+    "source": "博客园",
     "category": "news",
-    "pubDate": "2026-12-23T06:06:33.000Z"
+    "pubDate": "2026-12-23T13:48:00.000Z"
   },
   {
-    "title": "[奇思妙想] 请教个关于草莓的问题",
-    "summary": "坐标 010，最近超市、市场上卖草莓的开始多了起来。\n印象中我老家的樱桃树下，夏天地上爬着它的蔓，剥开叶子摘下小小的一颗。草莓不是夏天水果吗？\n现在怎么夏天不咋卖了，都挪到冬天来了似的。\n不知道大家所在的城市是不是也这样。\n感觉像是人为控制的一样……",
-    "link": "https://www.v2ex.com/t/1266944#reply2",
-    "source": "V2EX",
+    "title": "Show HN: Inferrax – Rust and Metal 4.1 LLM engine running 95B MoE in 23 GiB",
+    "summary": "Comments",
+    "link": "https://github.com/erfanzar/inferrex",
+    "source": "Hacker News",
     "category": "news",
-    "pubDate": "2026-12-23T06:06:21.000Z"
+    "pubDate": "Wed, 23 Dec 2026 13:43:24 +0000"
   },
   {
-    "title": "[程序员] 人一定要上班？",
-    "summary": "钱攒够了，不结婚光是理财收益就足够覆盖日常基本开销了，但还是不敢停下来。\n干外包几年了，看着那些编制的一级一级往上跳，自己就涨几千块工资，感觉没啥工作动力。\n没 AI 以前我是优秀的。有了 AI 后，说我干活不够快，可我用不管用 GML5.1 还是 5.3，就是没法一步到位，几乎每行代码都得改。随便凑数也行，但是免不了后面出问题还得改，那伤得还是我。我基本上一个项目做完，后面就不需要管了。\n我说过几年都得被淘汰，主管说你只需要你别人强就行，可我累了，卷不动了。",
-    "link": "https://www.v2ex.com/t/1266943#reply2",
+    "title": "[推广] PPFlight 洛杉矶 US.LAX02 三网优化 大量补货",
+    "summary": "新商家 谨慎购买 ! 新商家 谨慎购买 ! 新商家 谨慎购买\nPPFlight 洛杉矶 US.LAX02 三网优化 大量补货\n线路： 电信 CN2 GIA / 联通 CUGVIP / 移动 CMIN2\n1. LIFT S3\n配置： 1 vCPU / 768 MB / 10 GiB NVMe (IO 500 MB/s)\n网络： 1 IPv4 + 1 IPv6 · 双向计费 · 500 GB @ 300 Mbps (达量限速 128 kbps)\n价格： $6.00/月 · $16.20/季 · $57.60/年\n购买： 立即购买\n2. LIFT S3+\n配置： 1 vCPU / 1 GB / 10 GiB NVMe (IO 500 MB/s)\n网络： 1 IPv4 + 1 IPv6 · 双向计费 · 800 GB @ 300 Mbps (达量限速 128 kbps)\n价格： $8.29/月 · $22.39/季 · $79.59/年\n购买： 立即购买\n3. LIFT M3\n配置： 1 vCPU / 2 GB / 20 GiB NVMe (IO 500 MB/s)\n网络： 1 IPv4 + 1 IPv6 · 双向计费 · 1200 GB @ 350 Mbps (达量限速 128 kbps)\n价格： $10.99/月 · $29.69/季 · $105.50/年\n购买： 立即购买",
+    "link": "https://www.v2ex.com/t/1267088#reply0",
     "source": "V2EX",
     "category": "news",
-    "pubDate": "2026-12-23T06:05:27.000Z"
+    "pubDate": "2026-12-23T13:41:06.000Z"
   },
   {
-    "title": "[程序员] [如何才能让 AI 做出好看的 UI]",
-    "summary": "怎么样才能做出好看的 UI 呢？安装什么 skill 肯定是效果不大的，目前的苦恼是 AI 味太浓、不够好看、用户体验太差。\n其实要做的产品还是常见的 B 端管理后台、官网设计、小程序、APP，目前看下来最好用的办法还是找到很多的素材库直接照着分析照着抄，大家都是怎么解决的呢？",
-    "link": "https://www.v2ex.com/t/1266942#reply1",
+    "title": "01-认识Known-不用学一堆前端框架也能做管理系统 - known",
+    "summary": "【摘要】这是「Known 小白开发系列」第 1 篇。这个系列不讲空洞概念，只做一件事：带一个完全没做过管理系统的人，用 Known 从零做出能跑、能看、能上线的小项目。 很多人心里都有一个想做的小系统：客户台账、订单管理、设备巡检、库存登记、内部审批……想法不难，难的是动手。 用传统方式做，前端要学框架、路 阅读全文",
+    "link": "https://www.cnblogs.com/known/p/24060256",
+    "source": "博客园",
+    "category": "news",
+    "pubDate": "2026-12-23T13:40:00.000Z"
+  },
+  {
+    "title": "[机场] 为什么有的机场要求 Quantumult X 必须使用托管订阅呢",
+    "summary": "晚上准备给备用机更新下订阅信息，结果发现一直订阅失败，去机场官网发现要求必须使用「托管订阅」\n但试了下这种情况下没办法使用原来自己写的分流规则的和策略组信息\n有人知道这是为什么吗，目前暂时换了 Loon 在用，但是感觉 UI 没有 Quan X 顺手",
+    "link": "https://www.v2ex.com/t/1267087#reply1",
     "source": "V2EX",
     "category": "news",
-    "pubDate": "2026-12-23T06:02:36.000Z"
+    "pubDate": "2026-12-23T13:36:00.000Z"
+  },
+  {
+    "title": "把模型驱动应用加进解决方案，事情才刚开始 - 张善友",
+    "summary": "【摘要】导出包里的表不一定归你管，“包含必需组件”也不会替你理顺所有权。把弹窗、依赖、层和现代设计器验证放到一起，讲清模型驱动应用上线时真正发生的事。 阅读全文",
+    "link": "https://www.cnblogs.com/shanyou/p/24060243",
+    "source": "博客园",
+    "category": "news",
+    "pubDate": "2026-12-23T13:35:00.000Z"
+  },
+  {
+    "title": "Walkable Library of Alexandria (48 BC) in 154 KB of Procedural Three.js",
+    "summary": "Comments",
+    "link": "https://sunfield.dev/alexandria",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 13:25:58 +0000"
+  },
+  {
+    "title": "[推广] https://xapis.fyi/ llms.txt",
+    "summary": "llms.txt: https://xapis.fyi/llms.txt\nhttps://xapis.fyi/",
+    "link": "https://www.v2ex.com/t/1267086#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T13:22:10.000Z"
+  },
+  {
+    "title": "[分享创造] 做了个 Windows 小工具 LoopPair，耳机连着手机也能听电脑的声音",
+    "summary": "蓝牙耳机已经连着手机，临时想在电脑上看段视频，又不想来回切换配对。为了解决这个问题，我做了 LoopPair。\n电脑和手机连同一个 Wi-Fi，在 Windows 端选「电脑音频 → 手机」，点「开始分享」。手机扫码后用 Safari 或 Chrome 打开，点播放就行。勾选「电脑静音」后，电脑扬声器就安静了，耳机里还能听到声音。\n手机不用装 App。局域网一对一免费，不用登录。跨网络收听每个账号有 1 小时免费额度，用完后需要通行证或订阅。\n如果你试了，想听听看视频时口型和声音能不能对上。方便的话也说下手机型号和浏览器，我好排查延迟。",
+    "link": "https://www.v2ex.com/t/1267085#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T13:20:41.000Z"
+  },
+  {
+    "title": "Claude 5.6 kills guaranteed JSON outputs and bills you when it fails",
+    "summary": "Comments",
+    "link": "https://www.notebookcheck.net/Anthropic-announces-Claude-5-6-kills-guaranteed-JSON-outputs-and-bills-you-when-it-fails.1485918.0.html",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 13:19:20 +0000"
+  },
+  {
+    "title": "Undocumented Hacker News Features",
+    "summary": "Comments",
+    "link": "https://github.com/minimaxir/hacker-news-undocumented",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 13:18:34 +0000"
+  },
+  {
+    "title": "[分享创造] 做了一个原生嵌在 X 侧边栏的本地优先 Chrome 插件 XPilot：免蓝 V 实时算每小时曝光流速 + 替代 Twemex + 3 个免费 X 网页小工具",
+    "summary": "🎬 24 秒实机演示视频：点此播放 24s MP4 演示（也可直接在官网首页看带配乐的 24 秒高清宣传片）\n平时高频刷 X（Twitter）找热点和写内容，一直有几个挺难受的痛点：\n只看总曝光容易被误导：一条发了 10 小时、2 万浏览的帖，和一条刚发半小时、5000 浏览的帖，平均每小时流速差了 5 倍；\nTwemex 停更之后，想在侧边栏顺手看某个博主近 7/30 天最高曝光的原创代表作、顺便核验账号注册属地和改名记录，一直找不到顺手的原生替代；\n市面上的 X 工具大多要第三方 OAuth 授权 + 跳外部后台 + $29～$49/月自动续费，既担心账号安全又太贵。\n于是自己从零写了一个原生嵌在 x.com 右侧栏的 Chrome 扩展 XPilot（官网：https://xpilot.one/ ），坚持 Local-First 本地优先架构，不走第三方 OAuth、不收集 X 密码和 Cookie，核心功能普通免费 X 账号也能直接用：\n免蓝 V 热点雷达：信息流里直接给每条推文标出「每小时曝光流速」并自动隐藏推广广告；侧栏内置 24h 热榜与 20 个赛道关键词监控；\n博主 7 天 / 30 天爆款透视（Twemex 平替）：刷到任意博主一键拆出他最近表现最好的原创代表作，以及公开属地与改名记录；\nOption+P 发帖前本地体检：0ms 离线算 X 的 280 加权字数（中日韩双倍权值 + t.co 链接 23 字折算）、标出「显示更多」折叠线、检测外链降权与 AI 套话；\nAI 分身写稿与官方原生排期：可直接复用当前登录 X 自带的内置 Grok（无需额外买 API Key，也支持 BYOK），按对标博主语感拟稿并写入 X 官方原生排期队列；所有发布 / 回复 / 点赞动作必须人工点击确认才触发；\n蓝 V 创作者数据看板（需蓝 V）：90 天 500 万认证曝光达标进度、净涨粉归因与双周收益预估。\n顺手拆出来的 3 个纯前端免费网页工具（免登录、不装插件也能用）\n如果暂时不想装扩展，我把核心算法拆成了 3 个纯浏览器离线运行的免费小工具，欢迎自取：\nX 爆款高级搜索指令生成器（可视化组合 min_faves、时间段、去回复/去外链一键直跳 X）：https://xpilot.one/tools/x-search-builder/\nX 280 加权字数 & 外链降权体检器（实时预览「显示更多」折叠截断位置）：https://xpilot.one/tools/x-post-checker/\nX 蓝 V 创作者收益 & 500 万曝光达标计算器：https://xpilot.one/tools/x-payout-calculator/\n试用与定价说明\nChrome 商店安装后直接有 7 天全功能免费试用（免注册、免绑卡、到期绝不自动扣费）；\n试用到期后，热榜预览、本地 Option+P 发帖体检与基础蓝 V 看板仍免费保留；如需长期用完整 Pro 功能，采用单次买断通行证（月卡 ¥29.9 起），不搞自动续费。\n官网：https://xpilot.one/\nChrome Web Store：https://chromewebstore.google.com/detail/dejfhjbmonpjnpiifeepkhhbjjaklmgn?utm_source=v2ex&utm_medium=community&utm_campaign=create_launch\n刚上架不久，欢迎 V 友试用吐槽，有任何 X 页面兼容 Bug 或想要的功能直接评论区拍砖，我都会看、尽快修！",
+    "link": "https://www.v2ex.com/t/1267083#reply1",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T12:54:50.000Z"
+  },
+  {
+    "title": "[分享发现] 看到有兄弟说 twitterapi.io 停服了，顺手搓了个 X / Twitter API 比价小站",
+    "summary": "今天刷到有兄弟说 twitterapi.io 突然 410 关门了 https://www.v2ex.com/t/1266940 ，不少人的脚本和工作流直接挂了。\nhttps://xapis.fyi\n拖滑块直接算每月的账单，顺便直观感受下官方 API ($5/1K) 有多贵\n8 家主流替代方案的单价、起步门槛和免费额度对比\n附了几个常用的 Python / Node.js / cURL 迁移替换代码\n纯静态前端，不用登录也不收 Key 。价格都是按最近官网核对的，如果大家手里还有其他更稳、更便宜的平替，或者发现哪家价格有变动，欢迎评论区告诉我，我顺手补上去。",
+    "link": "https://www.v2ex.com/t/1267082#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T12:52:06.000Z"
+  },
+  {
+    "title": "[程序员] 请不要在开源你那破代码了",
+    "summary": "ai 时代软件更追求的是定制化，可能一个软件只适合一个人使用，以后那种提高工作效率，不带核心功能的软件就没有开源的必要了，这类东西以后分享的更应该是整体思路，不要抱有幻想，更别觉得自己开发出来的东西能有几万人使用，付费率 100%，没有 ai 的时候都做不到的",
+    "link": "https://www.v2ex.com/t/1267081#reply10",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T12:50:22.000Z"
+  },
+  {
+    "title": "Companies Race to Make Their Cochlear Implants Invisible",
+    "summary": "Comments",
+    "link": "https://spectrum.ieee.org/fully-implantable-cochlear-implant-device",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 12:36:47 +0000"
+  },
+  {
+    "title": "The UK Web Archive: continuing our work behind the scenes",
+    "summary": "Comments",
+    "link": "https://www.bl.uk/stories/blogs/posts/the-uk-web-archive-continuing-our-work-behind-the-scenes",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 12:33:51 +0000"
+  },
+  {
+    "title": "[分享创造] 一个查看整体进度的 Agent 小工具，分叉等判断。",
+    "summary": "昨晚用 cline 的时候最头疼的是看不到事情的整体，所以就做了 ForkMap 这么一个小工具,每走一步写一条 JSON 事件，屏幕上的施工图每 2 秒自己长。白框是现在在哪里，紫框是等你判的分叉（列在顶部），红叉是死路（留账不删，免得下次重走）。账本断号、缺 parent、混进疑似口令会红框报警\nforkmap.py --demo\nhttps://github.com/helpzmp/forkmap\n现在还没做：点紫框把决定回写给 Agent、大图折叠旁枝。想听听大家判方向时还缺什么。",
+    "link": "https://www.v2ex.com/t/1267080#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T12:30:35.000Z"
+  },
+  {
+    "title": "[分享发现] 让 AI 做下测试, 点开思考过程后给我乐坏了",
+    "summary": "",
+    "link": "https://www.v2ex.com/t/1267079#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T12:21:29.000Z"
+  },
+  {
+    "title": "[推广] [推广] 朋友家里种的广西融安脆蜜金桔熟了，现摘现发，给 V 友分享下（多图）",
+    "summary": "各位 V 友好，又到一年吃融安脆蜜金桔的季节了。朋友家里在广西融安种果园，12 月下旬经过几波降温，现在树上的脆蜜糖度和脆度都到了今年最好的状态，春节到了，自己吃或者送礼都非常不错。不多废话，先看实拍：\n\n\n\n\n\n一、什么是脆蜜金桔？\n很多朋友对金桔的印象还停留在传统金桔的“个小、皮麻、酸涩、籽多”。脆蜜金桔是融安培育的第三代新品种，基本颠覆了传统金桔的口感：\n个头大：比普通金桔大一圈，大果接近乒乓球大小，吃起来很过瘾。\n纯甜爆汁：糖度通常在 20° 左右，几乎没有酸味，咬下去直接爆汁。\n皮薄无籽：油胞极少，洗干净直接连皮吃，完全不麻口，而且基本无籽（偶有极个别退化小籽）。\n二、下单方式：\nWX： 739503647（加好友备注 V2EX）",
+    "link": "https://www.v2ex.com/t/1267078#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T12:15:33.000Z"
+  },
+  {
+    "title": "Building a Flying Whale",
+    "summary": "Comments",
+    "link": "https://uzupan.com/projects/flying-whale/",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 12:14:13 +0000"
+  },
+  {
+    "title": "OpenCode 主创团队开源 Blood 编程语言：无生命周期标注、无 GC、速度极快",
+    "summary": "AI 编程工具 OpenCode 背后的团队 Anomaly 开源了系统编程语言 Blood，其代码量据官方说法达 360 万行，编译器本身用 Blood 编写并自举。 Blood 定位是「为构建任何东西而生的极快速编程语言」，编译目标为原生代码和 WebAssembly，主要包括以下特性： 内存安全没有垃圾回收器，也不需要手写生命周期标注。Blood 在编译期...",
+    "link": "https://www.oschina.net/news/504503/blood-lang",
+    "source": "OSCHINA",
+    "category": "opensource",
+    "pubDate": "Wed, 23 Dec 2026 20:11:43 +0800"
+  },
+  {
+    "title": "[分享发现] 做英语词典踩出的数据坑：为什么同一个单词会有两个「词根」？（附 Etymonline 消歧复盘）",
+    "summary": "前阵子我们给 WordHub 的词典页加了一块基于 Etymonline 的词源溯源模块，正好放在原本的「构词拆解」下面。\n刚上线抽查几十个常用词就发现不对劲：\nconscience：上面拆的是 con- + sci（知道）+ -ence，下面词源写的是原始印欧语 *skei-（切开、分开）。\ndocument：上面写 doc（教）+ -ment，下面写 *dek-（接受、拿取）。\n当时页面上这两个地方全叫「词根」，开发者自己都要愣三秒。后来干脆把 UI 拆成两层：Word parts（现代构词部件） 和 Historical root（历史词根），底层数据也彻底分表维护（2,259 条人工整理构词部件 vs 27,020 条 Etymonline 历史词源 + 850+ PIE 词根）。\n分享几个在做这套数据管线时踩到的技术与数据坑：\n1. PostgreSQL 唯一约束导致的「马尾毛事故」\n最早把 Etymonline 导入 PostgreSQL 时，etymons 表建了唯一索引 (language, form, isReconstructed)，遇到重复词形直接覆盖释义。\ndocument 被顺着 PIE *dek- 溯源成了 「fringe; horsetail; locks of hair（流苏、马尾毛）」，tail 和 tag 全被划进了 document 同根词族；salary 的 *sal-（盐）吞并了 sale（抓取）；*wer- 直接把 4 个完全无关的 PIE 词根压成了一行。\n2026 年 12 月全库审计发现，701 个 PIE 词根里有 170 个发生释义撞车。最后做了 schema 迁移加 homographNumber 字段，写了 700 行消歧脚本对照 Etymonline 词根总表拆分，同时把 *dhe- 这种同一词根下的 7 种措辞变体归并回去。\n2. 路由阴影与 SQL 传递闭包\n路由冲突：词根聚合页最早放在 /etymology/root/，上线后直接把英语单词 root 自己的词源页（还有 word、language、relation）顶掉了，改成复数 /etymology/roots/ 才解决。\n单向直连查询：最早查同根词族只查「直连 PIE 词根的词」，导致 mother 在 *mater- 底下成了孤家寡人（maternal、matrix、matter 都挂在下一跳的拉丁语 māter 上）。补全祖先链和同源词的传递闭包后，亲戚们才团聚，但也顺带把上面的同形词根撞车 Bug 彻底暴露了出来。\n3. 为什么不用大模型直接解析或对齐？\n2026 年 6 月我们专门做过盲测：把埋了结构错误的样本和干净样本混在一起，让 LLM 对照 Etymonline 原文当审核员。即使收窄 prompt，依然漏掉太多结构错误，还把不少干净词条误判成有错（早期自动抽取还出现过 tea 绕成环、catsup 拆成 cat + sup 的情况）。\n最终我们采用了语法优先的确定性解析器 + structural-diff 结构校验来管 27,020 条历史词源，而 2,259 条现代构词部件继续人工维护。两张表失效方向完全相反（一个迁就现代拼写，一个忠于历史语音演变），硬合并只会把两者都搞坏。\n完整复盘和 5 种构词/词源对照案例整理在了博客里：\nhttps://wordhub.top/blog/word-roots-vs-etymological-roots",
+    "link": "https://www.v2ex.com/t/1267077#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T12:11:24.000Z"
+  },
+  {
+    "title": "[分享发现] 推荐一本一千万以内最值得读的书",
+    "summary": "微信读书: 我在电诈园区当卧底",
+    "link": "https://www.v2ex.com/t/1267076#reply3",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T12:01:48.000Z"
+  },
+  {
+    "title": "[推广] ChatGPT 直冲 59 RMB 起，欢迎 V 友咨询",
+    "summary": "ChatGPT GO/ Plus / Pro 订阅服务 支持网站自助下单\n直充个人账号 无需 ID\n充值不成功 即刻退款 订单出现异常 客服及时跟进处理 网站提供 18 小时在线客服\n网站地址 https://maxsubs.com\n欢迎有需要的宝子了解 不需要的 V 友可以忽略",
+    "link": "https://www.v2ex.com/t/1267075#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T12:01:02.000Z"
+  },
+  {
+    "title": "[分享创造] 把剧本当代码写，用 TTS 做了一部 10 集广播剧，配音接口费 14 块",
+    "summary": "平时听播客，老是一个人从头说到尾，听久了有点枯燥。加上最近看到不少程序员被裁，就想着干脆自己做部广播剧，有角色有对话，说不定还能引起点共鸣。\n折腾完一共 10 集，叫《给失业程序员找份工作》，总时长 2 小时 44 分钟，前两集已经上线了。主角叫老宋，38 岁，写了 15 年 Java，被裁之后一直没敢跟家里说，每天照常背着电脑包出门，去商场和图书馆假装上班。先说清楚，人物和情节都是编的，配音和视频里的插画是 AI 做的。\n小宇宙：https://www.xiaoyuzhoufm.com/podcast/6b2b87e443f614969240656b\nB 站第 1 集：https://www.bilibili.com/video/BV1PkUDz4E1H/\nB 站第 2 集：https://www.bilibili.com/video/BV1NkUDz4E7T/\n说下制作过程。我不想在剪辑软件里一条条拖音轨，干脆自己定了一套基于 Markdown 的纯文本剧本格式，大概长这样：\n<场景 声场=车内 环境=地铁车厢>\n[老宋|看了一眼站名，含糊地] 爸爸在地铁上，快了，还有……还有好几站。\n[广播@广播|标准播音腔，没有起伏] 城北路站，到了。下车的乘客，请带好您的随身物品。\n<接 -0.2>\n[朵朵@电话|一下子兴奋起来，抢着说] 城北路！我听见了！爸爸，城北路就是我们家！你坐过站啦！\n<停顿 0.8>\n[老宋|愣住了，然后慢慢地] ……是，爸爸坐过站了。爸爸……再坐回来。\n\n@电话 会走电话音效，<接 -0.2> 是提前 0.2 秒抢话。写完之后按三步跑：先 check 做静态检查，查音色映射、缺没缺素材、多音字这些；再 build --tts dummy 用提示音代替人声排一遍时间轴，不花钱先听听节奏对不对；最后再正式 build 合成。每句都做了缓存，改台词的时候只重跑受影响的那几句。后面的混音用 numpy + ffmpeg，顺带导出字幕，再拿字幕去渲染视频。\n算了下配音的接口费，10 集从头跑一遍是 6.44 元，把中间返工重做的全算上总共 14.22 元（按 1.4 元/万计费字符估的，没算 3 个复刻音色位，也没算本机显卡和电费）。对白用的豆包 Seed TTS 3.0，旁白用的本地 IndexTTS-2.5。钱倒是没花多少，大头时间全耗在写剧本、挑音色和反复听上了。\n说说折腾过程中踩的几个坑：\n一句一句合成的话，每句单听都没啥问题，拼一块就像在各说各的，语气接不上。后来把场景说明和前 3 句台词拼进 instructions 里一起发，自然多了。代价就是改一句台词，后面几句的缓存也得跟着重跑，不过前文变了，语气本来也该跟着变。\n特别短的句子偶尔会被念两遍，比如“……嗯。”有时候会念成“嗯……嗯”。我现在是合成完数一下有几段被静音隔开的声音，多了就重跑，最多试 3 次，最后一次干脆不带前文了，短句经常就是被前文带偏的。\n本地跑 IndexTTS 的时候，一写“有点低落”，声音就跟换了个人似的。看了一下是情绪权重里的“平静”直接没了，声音发飘，断句也碎。后来把悲伤和低落的权重加起来封顶到 0.3，多出来的全补给平静。另外每句还会拿声纹跟参考音色比一下相似度，低于 0.8 就把情绪调低一点重跑。\n一直没找到合适的老年音色，本地模型直接念老人的短对白机器味太重了。最后拆成了两步：先用豆包的音色把停顿和轻重演出来，再让 IndexTTS 换成老人的嗓子。\n响度处理别开动态 loudnorm，它会把停顿和配乐这些本来该安静的地方拉起来。后来改成只拿 loudnorm 测一下响度，整集乘同一个增益，最后再过一遍 alimiter。\n自己反复听太多遍，现在已经有点听麻了，不太分得清哪儿违和。大家有空可以听听看，哪句一听就出戏直接说就行，实现上的问题也可以问。",
+    "link": "https://www.v2ex.com/t/1267074#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T12:00:24.000Z"
+  },
+  {
+    "title": "Show HN: Cubicles",
+    "summary": "Comments",
+    "link": "https://karimmaassen.com/cubicles/",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 11:58:33 +0000"
+  },
+  {
+    "title": "[分享发现] 搞了个网站，野路子，给缺乏灵感的你",
+    "summary": "域名 https://yeluzi.app\n我发现有了 AI 后，反而没什么创意了，不如看看别人的创意寻找灵感。",
+    "link": "https://www.v2ex.com/t/1267073#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T11:56:08.000Z"
+  },
+  {
+    "title": "[分享创造] 出门在外， iPhone 和 Windows、安卓和 Mac 怎么互传文件？我做了个扫码就能用的 Portal",
+    "summary": "出门开会，用 iPhone 拍了白板，想把照片传到会议室的 Windows 电脑上；或者带着 MacBook 和安卓手机，临时要把电脑里的 PDF 发到手机上。两边都是苹果设备的话，隔空投送就很方便。做 Portal，主要是想解决手边这两台设备刚好不在同一个生态，又不方便在别人的电脑上登录自己账号的情况。\n网页版 · GitHub\n\n在外面没有合适的 Wi-Fi，可以先试试用手机开热点，让电脑连上。只要设备之间能直连，就可以用。电脑需要能访问官网，配对时手机也要能联网。\n两台设备在同一个网络里，电脑打开网页，手机用相机扫码。核对两边显示的四位数字，确认后就能来回传文件和文字。两边都不用注册或装 App，传完之前保持页面打开就行。\n为什么选扫码？\n在会议室里看到好几台叫 MacBook 的设备，还得先搞清楚哪台是自己的。扫码就很直接，我想连哪台，就扫哪台屏幕。两台电脑之间也可以手输 8 位连接 ID。\n这样配对不依赖局域网广播，但扫码成功不代表一定能直连。官网帮两端交换配对信息，浏览器之间的文件走 WebRTC 数据通道，没做文件中转。所以碰到开了设备隔离的访客 Wi-Fi，可能扫完码还是连不上。\n另外还做了一个本地 MCP Server。比如开完会，把手机拍的白板照片传给电脑上的 AI 助手，让它整理成 PDF，再通过同一个连接把文件传回手机。\n想听听大家的使用习惯。出门在外，碰到 iPhone 配 Windows、安卓配 Mac 这样的组合，大家平时怎么传文件？",
+    "link": "https://www.v2ex.com/t/1267072#reply1",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T11:53:24.000Z"
+  },
+  {
+    "title": "We found two security vulnerabilities in PewDiePie's Odysseus AI workspace",
+    "summary": "Comments",
+    "link": "https://www.endorlabs.com/learn/bro-your-ai-is-leaking-we-found-two-security-vulnerabilities-in-pewdiepies-odysseus-ai-workspace",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 11:41:05 +0000"
+  },
+  {
+    "title": "github-readme-stats 为什么把统计做成一张卡片 - 开发者导航",
+    "summary": "【摘要】github-readme-stats 把 README 里的星标、提交、PR、贡献数和常用语言做成按请求现算的卡片，省掉手动改数这一步。下面拆开它的三段结构、九档等级算法和 hide/show/commits_year 等参数，给出从建 token、克隆代码到 Vercel 自托管、curl 验证... 阅读全文",
+    "link": "https://www.cnblogs.com/codernavcom/p/24059544",
+    "source": "博客园",
+    "category": "news",
+    "pubDate": "2026-12-23T11:30:00.000Z"
+  },
+  {
+    "title": "用 jieba 做文本统计：分词口径、词库隔离与词频聚合 - 新*",
+    "summary": "【摘要】AI 生成声明：本文内容由 AI 生成或经 AI 辅助完成，请注意甄别。 用 jieba 做关键词统计，看起来只是 cut 一下再计数。真放到多业务场景里，最容易出问题的地方其实是三个：自定义词库互相污染、命中判断与词频统计口径不一致、否定句和标签处理粗糙。 一、先选对分词模式 jieba 常用模式 阅读全文",
+    "link": "https://www.cnblogs.com/yellow3gold/p/24059857",
+    "source": "博客园",
+    "category": "news",
+    "pubDate": "2026-12-23T11:30:00.000Z"
+  },
+  {
+    "title": "Ask HN: What is your experience with DeepSeek harness?",
+    "summary": "Comments",
+    "link": "https://news.ycombinator.com/item?id=51021542",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 11:29:39 +0000"
+  },
+  {
+    "title": "[分享创造] 做了一款开源英文字体 Phrase Sans：不用一行 JS，打字时自动三色标注 8,800+ 英语短语和习语",
+    "summary": "看到今天很火的 Slop Sans（用 OpenType 字体自动标出 AI 味道的话）和 Geist Mono Highlight，顺手用我们做 LingoDew 时从真实英语视频语料里沉淀的短语词库，做了一款面向英语学习者的开源字体 Phrase Sans。\n在线试玩：https://www.lingodew.com/phrase-sans\nGitHub 开源仓库：https://github.com/lingodew/phrase-sans\n\n不依赖 JS，直接靠 726 KB 的字体实时标出 8,811 个高频英语短语（展开变形与可分离形式后共 116,077 种形态）：\n蓝色：短语动词 / 动词短语（4,064 条，如 figure out、pick it up、come up with）\n紫色：习语（2,790 条，如 break the ice、make up your mind、at the end of the day）\n琥珀色：常用表达与连接词（1,957 条，如 for example、on my own、even though）",
+    "link": "https://www.v2ex.com/t/1267071#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T11:23:49.000Z"
+  },
+  {
+    "title": "[职场话题] 兄弟们 L 站混不下去了，官僚主义盛行惹不起",
+    "summary": "现在都可以不分青红皂白随意封号了吗？\n过了gemini 认证，然后就被具备违规推广了，删帖都这么任性，管理都这么任性的吗？恶意推广的界限是还未曾有行为就认定恶意了吗？\n然后我为佬友打抱不平，截图说明帖子被举报了，有风险。回复一句 非必要不要发帖\n注册了快两年的账户，就被无线封禁了。\nneo\n估计小号也要噶了，提前给兄弟们说声再见。没想到互联网也能感受到一波官僚作风，果然权力的滋味让人着迷！",
+    "link": "https://www.v2ex.com/t/1267070#reply15",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T11:15:40.000Z"
+  },
+  {
+    "title": "[酷工作] 有做 ai 算力方向的朋友看机会不。CTO 机会，有兴趣详聊啊。",
+    "summary": "链接资本方，太空算力国产算力方向，做算力体系搭建、稳定性、高可用系统研发。\n过往云厂商、Maas 平台想转热门行业可以尝试。\n有兴趣直接联系 15201197086 微信同。",
+    "link": "https://www.v2ex.com/t/1267069#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T11:12:20.000Z"
+  },
+  {
+    "title": "AI人才培养实效，听企业说｜头部智能终端企业AI人才体系化升级实践",
+    "summary": "点击查看原文>",
+    "link": "https://www.infoq.cn/article/RFf8Qkhugpsuzxi8YgSM?utm_source=rss&utm_medium=article",
+    "source": "InfoQ 中文",
+    "category": "news",
+    "pubDate": "2026-12-23T11:00:00.000Z"
+  },
+  {
+    "title": "[问与答] 今天海鲜市场怎么突然好多人加我要买盒马礼品卡",
+    "summary": "之前挂了一个月了一个来问的都没有，今天突然好几个来问，而且只要卡密，是不是有什么猫腻？",
+    "link": "https://www.v2ex.com/t/1267068#reply4",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T10:58:07.000Z"
+  },
+  {
+    "title": "[Codex] 现在怎么订阅 gpt pro 100 最便宜？",
+    "summary": "之前一直订阅的土区 plus， 想升一把 pro 100。 结果发现土区比美区还贵。  我有招行万事达卡、礼品卡。 现在哪个区的 pro 100 最便宜？ 能正常充上的。 我手里只有土区 美区的 Apple id， 如果是官方直购，我的代理没那么多地区。 你们都用的什么代理？ 顺便也推荐下。",
+    "link": "https://www.v2ex.com/t/1267067#reply6",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T10:50:18.000Z"
+  },
+  {
+    "title": "[问与答] 年底了，公司又搞了个 vibe coding 作品比赛，这是评分标准，请各位大佬站在公司角度帮我推荐几个比较实用的项目，有现成的也行，奖金 2k，有推荐吗",
+    "summary": "年底了，公司又搞了个 vibe coding 作品比赛，这是评分标准，请各位大佬站在公司角度帮我推荐几个比较实用的项目，有现成的也行，奖金 2k，得奖可以考虑平分，有推荐吗\n考评项与权重 5\n同一考评下所有项的权重合计必须为 100%\n考评项名称\n所属分组（留空不分组）\n考评项描述（选填，200 字以内）\n权重 %\n满分\n\n\n\n\n价值与实用性\n不分组\n是否贴合实用价值，能不能落地复用\n25\n100\n\n\nAI 应用深度\n不分组\n能看出提示词、工作流、工具组合的思考；清楚哪些环节由 AI 完成\n25\n100\n\n\n创新亮点 & 可推广\n不分组\n思路新颖、和常规做法不一样；迁移性强，可以推广到其他岗位 / 场景\n20\n100\n\n\n作品完整度 & 效果\n不分组\n作品运行稳定、结果质量达标；现场演示可验证；无明显漏洞\n20\n100\n\n\n现场讲述与表达\n不分组\n时间把控、逻辑清晰；重点突出；讲清楚背景、做法、收获；表达顺畅\n10\n100",
+    "link": "https://www.v2ex.com/t/1267066#reply3",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T10:46:53.000Z"
+  },
+  {
+    "title": "[程序员] 暴论：以后的 AI 模型发布，可能和软件更新一样周更甚者日更",
+    "summary": "GPT 历代模型的迭代速度",
+    "link": "https://www.v2ex.com/t/1267065#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T10:34:48.000Z"
+  },
+  {
+    "title": "How the Clipboard Works (2022)",
+    "summary": "Comments",
+    "link": "https://whynothugo.nl/journal/2022/10/21/how-the-clipboard-works/",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 10:34:21 +0000"
+  },
+  {
+    "title": "开发者为什么对 Claude Code 点“拒绝”？",
+    "summary": "先更新分支再改代码，这次提交别带上某个文件，或者把刚才选的库换掉。开发者在 Claude Code 里按下“拒绝”时，常常还想告诉智能体下一步该怎么做。史蒂文斯理工学院和马萨诸塞大学波士顿分校的研究人员分析了 88,787 个任务和超过 114 万次工具调用，追踪开发者在哪些环节叫停操作，又怎样把任务引回自己预期的方向。在...",
+    "link": "https://www.oschina.net/doc/850",
+    "source": "OSCHINA",
+    "category": "opensource",
+    "pubDate": "Wed, 23 Dec 2026 18:34:16 +0800"
+  },
+  {
+    "title": "[程序员] 我可以帮大家充值 codex 和 gemini 价格比官网便宜",
+    "summary": "大家如果需要可以加我微信：fengyeen",
+    "link": "https://www.v2ex.com/t/1267063#reply1",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T10:24:47.000Z"
+  },
+  {
+    "title": "[问与答] 再见魔戒， 你好良心 ， 6 元 1T 流量确实夯",
+    "summary": "",
+    "link": "https://www.v2ex.com/t/1267061#reply5",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T10:16:56.000Z"
+  },
+  {
+    "title": "[浏览器] 浏览器各种隐私伪装扩展，只能骗骗小网站吧",
+    "summary": "之前站里很火的我是谁检测网站，我是全绿通过的。\n地理位置，设备时间，解析出口，浏览器指纹，WebRTC 一堆东西全都用插件改了。\n当我登录网页版 Instagram 的时候，提示我的 IP 出口位置是广东。",
+    "link": "https://www.v2ex.com/t/1267060#reply3",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T10:15:29.000Z"
+  },
+  {
+    "title": "[Google Gemini] Antigravity 本地项目大量出现 Untitled Conversation 并丢失会话",
+    "summary": "刚才升级了最新的 antigravity 本地项目多个在跑的会话 丢失一大半 点进去一片空白 并且会话标题变成 Untitled Conversation 少量会话维持正常",
+    "link": "https://www.v2ex.com/t/1267059#reply1",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T10:05:44.000Z"
+  },
+  {
+    "title": "[分享发现] 回测结果很好，实盘却完全不是一回事？先检查这几个时间问题",
+    "summary": "做量化回测时，有一种情况特别容易让人误判：策略在历史数据上表现不错，换到模拟盘或实盘后，收益明显下降，甚至连交易信号都对不上。\nK 线的时间戳，到底代表开始还是结束？\n信号出现的时间，不等于成交的时间\n不同市场的时间不能简单混在一起\n一个简单但有效的回测检查\nhttps://alltick.co/zh-CN/blog/alltick-christmas-giveaway-get-free-api-key-extension-rewards)为准 。\n回测的核心不是让历史曲线更漂亮，而是确保每一个信号在当时真的有机会被生成和执行。",
+    "link": "https://www.v2ex.com/t/1267058#reply1",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T10:03:11.000Z"
+  },
+  {
+    "title": "[问与答] 年底了，想调研一下 V 友们目前主力使用的 AI 模型和场景。",
+    "summary": "你主力用的模型是？\nOpenAI：GPT-6.3 Astra \nAnthropic：Claude Opus 5.6 / Sonnet 5.6 / Fable 5.2\nGoogle：Gemini 4 Carbon / Neno /Helium\n国产：Qwen / DeepSeek / GLM / KIMI\n最近看到各家都在刷榜，GPT-6.3 Astra、Claude Opus 5.6、Gemini 4 Carbon 都在更新，大家实际体验下来哪个更顺手？欢迎分享\n我先说，我主力使用 Gemini Neno、复杂的场景会让 Gemini 客户端里面 Carbon 做分析来达到最大用量。（PS，在 agy 里面使用 Carbon 额度消耗可太快了，两天能用完 5x 额度）",
+    "link": "https://www.v2ex.com/t/1267057#reply1",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T10:00:22.000Z"
+  },
+  {
+    "title": "[程序员] 被 AI 年度总结感动了一波，要不要试试 AI 毒舌",
+    "summary": "试试下面的这个提示词，被 ai 骂破防了。\nBased on everything you know about me and our past chats, roast me and don’t hold back. Use Chinese slang and throw in way more Chinese swear words.",
+    "link": "https://www.v2ex.com/t/1267056#reply5",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T10:00:21.000Z"
+  },
+  {
+    "title": "智能体时代企业如何培养“超级员工”？极客时间解码AI人才培养的底层逻辑",
+    "summary": "点击查看原文>",
+    "link": "https://www.infoq.cn/article/VKOJjW5JKtmx4RptZkeV?utm_source=rss&utm_medium=article",
+    "source": "InfoQ 中文",
+    "category": "news",
+    "pubDate": "2026-12-23T10:00:00.000Z"
+  },
+  {
+    "title": "Agent 跑通第 1 次只要 40 分钟，跑对第 100 次靠什么？",
+    "summary": "点击查看原文>",
+    "link": "https://www.infoq.cn/article/77M7GGdtXu717JMItGma?utm_source=rss&utm_medium=article",
+    "source": "InfoQ 中文",
+    "category": "news",
+    "pubDate": "2026-12-23T09:54:26.000Z"
+  },
+  {
+    "title": "C# 15 的三个实用特性：联合类型、集合表达式参数与带标签的 break - 码农刚子",
+    "summary": "【摘要】C#15 三大实用特性：联合类型让多结果返回更清晰，集合式参数简化调用，标记 break/continue 优化嵌套循环；联合类型最值得升级。 阅读全文",
+    "link": "https://www.cnblogs.com/shenchuanchao/p/24059136/csharp-15-three-awesome-features",
+    "source": "博客园",
+    "category": "news",
+    "pubDate": "2026-12-23T09:54:00.000Z"
+  },
+  {
+    "title": "[分享创造] 两年前给墓园做的工具没做下去，最近又捡起来了",
+    "summary": "两年前在国内做过一个给墓园用的工具，跟纪念去世的亲人有关。后来因为政策上的原因，项目被砍了。我自己也有点泄气，很长一段时间没再碰\n前阵子发现，海外也有人在找这类工具\n举个例子，女儿结婚的时候，爸爸已经不在了。手里有张爸爸以前的单人照，想给自己留一张跟爸爸的婚礼合影\n我才反应过来，之前一直在琢磨怎么给墓园做，其实做个网站，让家属自己选照片、自己决定想怎么留念，也能做\n于是有了 PhotoMemorial AI。首页做的就是把去世的亲人加到合影里，英文站上叫 Add a deceased loved one to a photo。\n拿站里的虚构样片举个例子。左边是原照，右边是用爸爸的单人照合成的。\n婚礼原照\n补上爸爸后的合影\n\n\n\n\n\n\n\n\n两年前折腾图片、视频、音频，每样都得攒一套工作流。最怕模型一升级，之前跑得好好的例子突然不行了。\n比如拿一张老照片去做视频，最后出来的人不太像了。是第一步修照片时就把脸修变了，还是后面生成视频的时候变的？光看成片还真说不准，得把中间那几张图翻出来一张张对。\n现在多模态模型好用多了，以前要拆好几步的事，很多直接把图和要求一起给模型就能做。\n后来又陆续做了几个小工具，入口一起贴这儿。\n老照片修复、黑白照上色、圣诞全家福\n让老照片动起来、用两张照片做个拥抱视频、声音克隆\n宠物纪念画像、让宠物照片动起来\n说起来，修复和上色为啥分成两个工具，我自己也纠结过\n本来想省一步，修照片的时候顺便给上个色。后来一想，假如修出来一件蓝毛衣，家里人一看，说他这件毛衣明明是红的，那我这算修好了还是修坏了？\n所以最后还是拆开了。只点修复，黑白照修完就还是黑白照\n修复前\n修复后\n\n\n\n\n\n\n\n\n想问问 V 友，要是把你家相册里的一张老照片交给 AI，你最想让它帮你改哪儿，又最怕它自作主张改了哪儿？",
+    "link": "https://www.v2ex.com/t/1267055#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:51:44.000Z"
+  },
+  {
+    "title": "[macOS] 左键右鼠启动器：一个不用搜索的 macOS 启动器",
+    "summary": "从 Spotlight 到 Raycast：搜索式启动器的三种解法\nmacOS 上的启动器，主流产品几乎共享同一套交互：唤出一个输入框，敲几个字母，在一列结果里认准目标，回车。差别不在于要不要搜索，而在于它们把 \"输入\" 这一端做到了多深。\nSpotlight：系统给的入口，只能输入\n⌘Space 唤出，一个搜索框，一次输入，结果横跨应用、文件、邮件、备忘录、联系人，还顺带算数学题、换算单位。它的定位从来不是 \"启动器\"，而是系统的检索层 ——把整块磁盘当成数据库，让你用一句描述去查。\n这决定了它的两个特征。一是位置不由你安排：你最常用的东西确实会往前提，但排序是系统算的，今天在第三个，系统更新一次、索引重建一次，可能就要往下找。二是它只认名字：你得先知道要打开的东西叫什么，才能把名字敲进去；记不全，就只能靠模糊匹配碰运气。\nAlfred：把命令也变成要背的词\nAlfred 是这类工具里资历最老、也最 \"可编程\" 的一个。它在搜索之上加了两层东西：keyword 和 workflow。\nkeyword 意味着功能本身也变成了要输入的内容—— 查剪贴板历史敲一个词，插入一段预设文本敲一个词，跑一段脚本再敲一个词。workflow 把这个能力彻底开放，让用户编排自己的命令链，接脚本、接系统 API，理论上什么都能做。\n能力上限确实很高。代价是你需要维护一套私有的 \"命令词典\"：用得越深，要背的词越多，换一台机器或者半年不用，这套肌肉记忆就废了一半。而核心的 workflow、剪贴板历史这些能力，还都在付费的 Power Pack 里。\nRaycast：把一整个商店装进搜索框\nRaycast 走的是另一条路：既然用户已经习惯 \"输入 → 从列表里选\"，那就把这件事做到极致。\n扩展商店里有大量命令，窗口管理、剪贴板、日程、翻译、AI 对话，全部收敛到同一个输入框，用一个关键词唤起，然后接着打字。它把 \"搜索\" 这个动作打磨得非常漂亮 —— 模糊匹配准、排序聪明、界面干净，扩展生态也让它看起来无所不能。\n但骨架没变：仍然是先描述意图，再从列表里挑。AI 只是把这套逻辑又往前推了一步 —— 你说得越具体，它答得越准，但 \"准确地描述\" 本身，依然是需要成本的动作。\n它们共同的假设\n把这三者放在一起看，会发现它们是同一道题的三种解法：\n用户想要什么，用键盘输入关键词进行过滤，过滤到最后，就是你要的\n对纯键盘流的人来说，这都不算缺点，反而正是他们喜欢的：手不离键，输入即达，一次敲准比什么都快。\n但整套交互建立在一个前提上：你的手一直在键盘上。\n现实里还有另一种很常见的姿势 —— 左手搭在键盘左半边，右手握着鼠标。做设计、剪视频、写代码，一天下来都是这个样子：右手在画布、时间线、代码上不停点，左手只负责修饰键。这时候要启动一个东西，要么右手离开鼠标，要么左手从修饰键区挪到字母区，敲一串名字，再从结果里挑一个。\n更麻烦的是心流。手一挪，注意力就从画面挪到了输入框；敲字的这几秒里，脑子里那点 \"我刚才想干什么\" 的线索，还得自己拎着。一次两次没什么，一天几十次，注意力就被切碎了几十次。\n另一种思路：把启动器做成视觉记忆的延伸\n左键右鼠，这四个字就是设计前提：左手按在键盘上，右手握在鼠标上，谁也不离开自己的位置。\n所以它不按 \"搜索框\" 设计，而按 \"面板\" 设计 —— 横向分栏，纵向排列，每栏 16 个固定启动位，位置一旦排好就不会动。你不需要回忆名字，只要记得 \"那个东西大概在哪一栏、大概第几行\"，余光扫过去，右手点一下，就完成了。左手全程不用挪，唤出面板只需要按一下 ⌃G。\n这也是名字的含义：左手管一个键，右手管一只鼠标。\n不是键盘快还是鼠标快的问题，而是两种不同的身体姿势。既然手已经在鼠标上，就别让它离开。\n它用起来是什么样\n按 ⌃G，面板浮在鼠标所在的那块屏幕上，全屏空间里也照样浮在最上层。\n分区与启动位。 栏目和格子都自己排：从 Finder 拖一个 App、一个文件、一个文件夹、一个网页链接进来，就占一格；想挪位置就拖着走。分区可以新建、删除、左右交换，顺序随工作流调整，不用迁就软件的默认分类。\n需要打字时也能搜。 名称、路径、拼音首字母都认。过滤时只高亮匹配项，其余原位变灰、不消失 —— 布局还在原来的位置，眼睛不用重新找。\n让它长得像你的工具。 每个入口可以用 SF Symbol、Emoji、文字和配色自定义图标；文件上打了 Finder 标签的，格子会跟着显示对应颜色的圆点；图片可以缩略图显示。深浅色自动跟随系统，开机自启，菜单栏常驻。配置和数据可以一键备份恢复，换机器不丢布局。\n编辑页底部有回收区。 不需要的启动位拖过去就清空，不用先打开什么菜单再找删除。\n我最在意的那个细节：开着的，一眼就看见\n启动器有个通病：你不知道某个应用是不是已经开着，于是点一下，系统把窗口带到前面 —— 但如果你只是想确认它在不在，这一下就白点了。\n在这里，只要某个格子对应的应用正在运行，那个格子的底色就会浮出一层浅绿。\n不用悬停，不用看角落，不用猜。扫一眼就知道 \"这个已经开着\"。绿色是状态，不是装饰 —— 它只在应用真的运行时出现，应用退出就淡回去。\n还有一栏，专门收留 \"刚开但没配格子\" 的应用。\n配进格子的都是常用应用，但总有临时开的：为了看一眼设计稿打开的预览工具，临时装的某个小软件。它们不在你的布局里，窗口一关就找不回来了。\n所以启动面板的最左侧有一列 \"运行中\"，只列出正在运行、但还没有配置启动位的应用。已经配了格子的不重复出现 —— 它们已经用浅绿告诉你了。点这一栏里的应用，效果和程序切换器一样，直接切到前台。\n相当于给面板加了一个兜底视图：此刻还活着的窗口，都能从这里找回来。\n最新 1.3 版本的新功能：最近文件\n最新的 1.3 版本新增了一个最近文件的功能。里面列举着关注目录下最近创建的 8 个文件。\n付费：免费就能用，重度使用后才需要花钱\n在 App Store 免费下载。\n没有订阅，没有 \"首月一元\"，也不会在你用熟之后弹续费提醒。一个启动器不该成为一项持续支出 —— 它不产生内容、不替你跑任务、不消耗服务器。\n规则很简单：免费版每天可以启动 20 次，够覆盖大多数轻中度使用 —— 早上开几个工具，中途收拾几次窗口，到下班都用不完。只有当你真把它当主力、一天里频繁地开开关关，20 次不够用了，才需要解锁 VIP：一次性买断，当天剩余次数立即放开，往后不再计数，也不用担心明年续不续得上。\n次日额度自动重置。用得少，就一直免费。换机器或者重装，设置里有 \"恢复购买\"。\n最后\n把一个启动器做成一张你亲手排好的表，而不是一个等你输入的输入框。\n如果你也是那种左手在键盘、右手在鼠标的人，可以在 App Store 搜「左键右鼠启动器」，免费试试。",
+    "link": "https://www.v2ex.com/t/1267054#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:50:58.000Z"
+  },
+  {
+    "title": "[投资] 半导体全绿了，大 A 干破 3600.",
+    "summary": "不是，美国封锁，把美国干绿了我能理解,毕竟一大块市场没了嘛。不是利好国内芯片吗？咋国内的也跟着绿了？",
+    "link": "https://www.v2ex.com/t/1267053#reply4",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:42:15.000Z"
+  },
+  {
+    "title": "[宽带症候群] UU+联通出问题了吗",
+    "summary": "好多朋友都报告连不上",
+    "link": "https://www.v2ex.com/t/1267052#reply6",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:41:12.000Z"
+  },
+  {
+    "title": "[程序员] trae 你怎么了，trae？​？​？",
+    "summary": "",
+    "link": "https://www.v2ex.com/t/1267051#reply13",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:39:30.000Z"
+  },
+  {
+    "title": "[Google Gemini] 看到你们黑五 99 刀的 Gemini 被退了，哈哈哈",
+    "summary": "看到你们黑五 99 刀的 Gemini 被退了，我就开心了，因为我当时上车没有成功伤心了好久\n真的是怕兄弟苦，又怕兄弟开路虎",
+    "link": "https://www.v2ex.com/t/1267050#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:39:20.000Z"
+  },
+  {
+    "title": "[分享创造] 做了个 Vite 插件，实现了 React-Chome 扩展脚手架，Write Less Manifest，Save More Token～",
+    "summary": "虽然目前 AI 大人已经能把所有 chrome-extension 借过了，但本着能省一点 token 是一点💰的原则，脚手架在目前还是很有作用的，起码不至于一大堆工程模板就得花一堆 token，并且看着市面上没啥拓展的脚手架（CRXJS 名气有点小感觉，我做的时候才知道有这个），所以基于这个背景下写了个 vite 插件的 React 模式的 chrome-extenison 脚手架。\n一个基于 Vite 的 Chrome 扩展脚手架，内置 React + TypeScript 模板，能从目录和代码里推导页面入口、脚本路径和常用权限。\n项目叫 Vite React Chrome Extension（能有个 20star 想着改改库名），旨在 Write less manifest\n快速上手：\nGithub 项目文档站点 \npnpm dlx @vite-react-chrome-extension/template create my-extension\ncd my-extension\npnpm install\npnpm run dev\n\n或者直接让AI大人弄下这个skill\nnpx skills add @vite-react-chrome-extension/skills\n\n能力对比图\n核心内容：React模板脚手架 + Write Less Manifest\n想做的事\nCRXJS\n我这个项目\n\n\n\n\n新建一个项目\ncreate-crxjs 可以选 React、Vue、Svelte 等\n专心做了一套 React + TS 模板，或者Vite 插件也可以单独拆分项目用\n\n\n给扩展加个弹窗\n在 Manifest 里指定 HTML 入口\n约定式文件路由，放一个 modules/xxx/index.html\n\n\n点击后注入脚本\n用 ?script 拿到路径，传给 Chrome\n直接在 Chrome API 里写相对路径，或者import xxx from ''，无痛接入\n\n\n调试内容脚本\n支持 HMR，默认用 loader 加载模块\n默认自动重载，想在原网页更新可以单独开 HMR，内容脚本热更新（这块和crx比没啥优势，但该有的都有，这个略复杂，待后续迭代）\n\n\n一键迁移\n由于CRXJS的动态import依赖上面的?script\nplugin直接，几乎0侵入（虽然把一个项目迁移到chrome扩展这件事本身不咋常见）｜\n\n\n权限推导\n自己维护manifest\nBabel分析chrome.* API，全自动补充manifest Permission\n（文档？AI也不用看了！不然白花花的token子啊😭，全给糟蹋给文档了）\n\n\nweb_accessible_resources 自动写入\n✅\n✅\n\n\n常见的manifest配置诊断\n🈚️\n提供了一个pnpm exec chrome-extension-doctor --dist dist --json的命令，能诊断一些诸如path问题，语法问题、策略问题、文件问题等扩展真失败的时候才会告诉你的一些易错配置\n\n\nAI Skill能力\n无，或者非官方社区化支持\n原生自带子skill包\n\n\n最后认真求个 Star，求View，求Clone 🥹",
+    "link": "https://www.v2ex.com/t/1267049#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:38:07.000Z"
+  },
+  {
+    "title": "[生活] 明天老婆生日，纠结送啥。。",
+    "summary": "目前已送过的：iphone、化妆品、项链、包包、电动牙刷、电动指甲刀、头部按摩仪等等若干生活和电子产品，实在想不出要送啥了。爱追剧，平板家里也有。黄金倒是可以，但是现在波动太大。爱玩王者，总不能送她几套皮肤吧😂\n给女人选礼物实在是太难了，兄弟们有什么好建议。",
+    "link": "https://www.v2ex.com/t/1267048#reply11",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:36:57.000Z"
+  },
+  {
+    "title": "[程序员] 反重力也抽风了？今天下午开始一直卡住不回复",
+    "summary": "活干到一半就卡住不动了，一直卡在一个步骤，看 cc switch 几分钟都没响应过。\n换到 neon 也一样，也排除了网络问题。",
+    "link": "https://www.v2ex.com/t/1267047#reply3",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:36:50.000Z"
+  },
+  {
+    "title": "The PhD System in Mathematics",
+    "summary": "Comments",
+    "link": "https://xenaproject.wordpress.com/2026/12/22/the-langlands-lab/",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 09:36:47 +0000"
+  },
+  {
+    "title": "从习惯养成的视角，重新设计 2027 年的「年度计划」",
+    "summary": "目标就是用来实现的。计划就是用来完成的。查看全文",
+    "link": "https://sspai.com/post/120381",
+    "source": "少数派",
+    "category": "tools",
+    "pubDate": "Wed, 23 Dec 2026 17:31:30 +0800"
+  },
+  {
+    "title": "[问与答] 求助：如何注销境外主体的公众号和小程序",
+    "summary": "因为创业时的遗留问题，我是几个分属不同国家的不同主体的公众号/小程序管理员，而这些主体都注销掉了。\n注：转移给小号不行，一是因为要认身份证，二是因为有些账号的状态已经变成了需要先去填资料或者认证，这变成了死循环（看来微信升级公众号体系的时候没做向下兼容）。",
+    "link": "https://www.v2ex.com/t/1267046#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:31:21.000Z"
+  },
+  {
+    "title": "[Apple] GestaltX 发了最新 1.2.4 版本，覆盖了最新的 iOS",
+    "summary": "好像没人讨论啊\n等一个 iOS 27.3.1 的多 esim 实测\n如果没问题的话岂不是既能要国行 AI，又能要多 esim 了哈哈哈",
+    "link": "https://www.v2ex.com/t/1267045#reply4",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:28:05.000Z"
+  },
+  {
+    "title": "[分享创造] 在线一款维生素科普网页游戏，认识维生素 A/B/C/D/E/K 等，答对积分，简单通关。",
+    "summary": "维生素科普网页游戏详细介绍\n维生素科普网页小游戏，面向科普学习，用游戏化闯关、问答形式，科普各类维生素来源、作用。\n基础问答、判断，认识维生素 A/B/C/D/E/K 等，答对积分，简单通关。\n增加食物对应表、营养参考、错题复盘，知识点卡片。\nhttps://vitamin.zorezoro.com/",
+    "link": "https://www.v2ex.com/t/1267044#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:27:28.000Z"
+  },
+  {
+    "title": "[分享创造] 做了个开源的手机 App 测试工具：一句话让 coding agent 写测试，再次运行不用模型",
+    "summary": "turtle 是给手机 App 做端到端测试的，MIT 开源。\n跟 coding agent 说一句要测什么，比如「下单失败时要告诉用户」。它会在设备上把步骤走一遍，然后写出两个文件：一份 Markdown 用例，一份 TypeScript 测试, 并且能自动模拟接口.\n\n之后 turtle run 跑的是普通代码，不调模型。用例里点名要 AI 判断的除外。\n你审的是用例，不用看代码。用例改了，turtle 会指出哪一步的代码没跟上。\n失败了会说是 App、测试还是环境的问题，判断不了就直说。截图、请求和日志都留着。\n要测接口报错或者空列表，也是说一句，模拟的返回会跟测试写在一起，跑完就撤掉。\nAndroid、iOS 模拟器、真 iPhone 都能跑，底层是 Playwright 的 runner 加 Mobilewright。\nhttps://github.com/e2e-next/turtle",
+    "link": "https://www.v2ex.com/t/1267043#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:25:51.000Z"
+  },
+  {
+    "title": "[健身] [AMA]分享下今年的游泳记录",
+    "summary": "平均一周游 5 次。\n今年千米自由泳 pb 15 分 54 秒（国标池）。\n参加了一次刘公岛公开海域比赛，男甲 16 名，完赛成绩 1 小时 18 分。\n游泳技术上还在不断精进。主攻自由泳。\n泳裤主要 senti/suiy/arena，泳帽 arena 软盔，泳镜 swans/view，游泳耳机 openswim pro 2，Apple Watch 12.\n哦对了，今年做了全飞秒 Pro，不用带眼镜，可选的泳镜更多了。\n身高 180，体重 68kg，体脂（InBody 和小米体脂秤）14.5%。\n学自由泳的第四个年头，纯自学，多看系统性的教程，多拍视频改动作，我的 b 站: https://space.bilibili.com/196524542?spm_id_from=333.1007.0.0\n今年浮板踢腿很多，现在平均每次游都是 500 米浮板踢腿，平均 13 分左右。\n不撸铁，不跑步，能拉几个引体。柔韧性差，多拉伸，游泳前和游泳之后都要做拉伸。\n这成绩算是业余里面第一梯队的。比不上童子功选手。\n打算 27 年参加下城市赛，现在 50 自和 100 自达个三级运动员没问题（虽然不会有证了）。\n大家有什么游泳相关的问题么。",
+    "link": "https://www.v2ex.com/t/1267042#reply4",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:23:26.000Z"
+  },
+  {
+    "title": "[分享创造] V2Pal 上架 Google Play 了 - 封闭测试中，求测试人员",
+    "summary": "前情提要\nhttps://www.v2ex.com/t/1263510 蹬了一个 V2EX 开源免费的客户端，上架了 apple store，google play 被身份认证拦下来了，今天终于搞定了，求 V 友参与测试，感谢各位。\n测试方法\n第一步: 先加入测试群组 https://groups.google.com/g/v2pal\n第二步: 任选一个方式参与测试\n在 Android 设备上参与测试: https://play.google.com/store/apps/details?id=com.lusitong.v2pal\n在网页中参与测试: https://play.google.com/apps/testing/com.lusitong.v2pal\n第三步: 把冰箱门关上🐘\nappstore (搜索 v2pal ): https://apps.apple.com/app/id6843578318\nhttps://testflight.apple.com/join/eqZkB7yC\nhttps://github.com/lusfern/v2pal/releases\nhttps://github.com/lusfern/v2pal\n发现 bug 或有更好的建议可以直接创建 issue 或提 PR",
+    "link": "https://www.v2ex.com/t/1267040#reply9",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:20:10.000Z"
+  },
+  {
+    "title": "[问与答] GPT 封号了，咋申诉呢",
+    "summary": "前两天注册了好几个 GPT Free 号，hotmail 注册的，过了手机号验证。注册当天开了一个 5x，昨天又开了一个 5x。然后今天下午昨天开的那个封号了，其他的 Free 也封号了。有佬知道咋回事不，不到 24 小时痛失 600 多块！",
+    "link": "https://www.v2ex.com/t/1267039#reply2",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:19:54.000Z"
+  },
+  {
+    "title": "JetBrains 推出 Kotlin 付费安全订阅服务“Kotlin LTS”",
+    "summary": "JetBrains 于 12 月 23 日在 Kotlin 官方博客宣布推出 Kotlin 长期安全支持（Long-Term Security Support，以下简称 Kotlin LTS），这是一项付费订阅服务。订阅后，团队可继续使用现有的 Kotlin 技术栈，包括较旧版本及生态库，同时获得有针对性的安全修复。 订阅内容包括定向的安全向后移植（backport）补丁，通过订阅者...",
+    "link": "https://www.oschina.net/news/504500/kotlin-lang-long-term-security-support",
+    "source": "OSCHINA",
+    "category": "opensource",
+    "pubDate": "Wed, 23 Dec 2026 17:19:14 +0800"
+  },
+  {
+    "title": "[问与答] 有没有遇到 iOS 27 戴上 AirPods Pro 后出现耳机能连接但是音频依然外放的问题",
+    "summary": "在很久之前的 AirPods Pro 初代的时候我就遇到过了，手机系统我一直用最新版，当时也是重启才能解决，其他所有方法都试过了，当时排查出来是在打开抖音的情况下没在带耳机就会偶尔出现。\n中间几个 iOS 版本没再遇到过，后面换了 AirPods Pro3 也一直正常用。最近一两个月开始又频繁出现了，各种都试过了，也不再是抖音，还是只能重启解决\n感觉是系统的问题，太烦人了",
+    "link": "https://www.v2ex.com/t/1267038#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:15:02.000Z"
+  },
+  {
+    "title": "[问与答] 黑五 99 刀的 Google AI Pro 有人订阅掉了吗？统计下都是哪个区的",
+    "summary": "黑五那波 99 刀的 Google AI Pro，最近看到有人说订阅掉了\n想统计一下掉的都是哪个区的号？目前好像日区多一些？",
+    "link": "https://www.v2ex.com/t/1267037#reply0",
+    "source": "V2EX",
+    "category": "news",
+    "pubDate": "2026-12-23T09:11:51.000Z"
+  },
+  {
+    "title": "Cortrix v1.0.0-rc.2 预发布：FiQA 召回率相对提升 24.4%，代码改用 Apache 2.0",
+    "summary": "开源的 Semantic Storage（语义存储）项目 Cortrix 发布 v1.0.0-rc.2，这是预发布版本，用于本地评测和集成测试。 许可证：RC2 中 Cortrix 自己写的内容改用 Apache License 2.0，基准测试的运行器、测试和工具代码同样如此。历史上的 v1.0.0-rc.1 发布、标签和制品仍沿用 AGPL-3.0-only，第三方内容保留各自的许可证，基...",
+    "link": "https://www.oschina.net/news/504499",
+    "source": "OSCHINA",
+    "category": "opensource",
+    "pubDate": "Wed, 23 Dec 2026 17:07:41 +0800"
+  },
+  {
+    "title": "Ask HN: Will \"AI Safety and Guardrails\" ultimately lead us to a dystopia?",
+    "summary": "Comments",
+    "link": "https://news.ycombinator.com/item?id=51020354",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 08:57:45 +0000"
+  },
+  {
+    "title": "Hidden Positives：代码检索基准低估了模型表现",
+    "summary": "用 Python 把字符串转成日期，输入可能是连续的八位数字，也可能是带连字符的年月日。两段代码都能解决搜索者的问题，代码检索基准却可能只给其中一段记分。Maria Ivanova 等人在论文第 4 页列出了这组来自 CoSQA 的例子，并从六个基准中抽查了 11,861 对查询和代码，考察现有标注遗漏了多少可用的替代实现。团队先请 GP...",
+    "link": "https://www.oschina.net/doc/851",
+    "source": "OSCHINA",
+    "category": "opensource",
+    "pubDate": "Wed, 23 Dec 2026 16:50:09 +0800"
+  },
+  {
+    "title": "阿里云智能-技术服务工程师-Salesforce 一面面经 - Victor-Wei",
+    "summary": "【摘要】阿里云智能-技术服务工程师-Salesforce 一面面经 前言 从一开始入行就看的Salesforce大佬张岳奇,竟然当了我的面试官。 他的《salesforce零基础学习》系列，让我在学习Salesforce时候受益匪浅。 面试过程大佬很有耐心的听完我的回答，会总结并且指出我回答哪里有问题，这一 阅读全文",
+    "link": "https://www.cnblogs.com/paynev/p/24058173",
+    "source": "博客园",
+    "category": "news",
+    "pubDate": "2026-12-23T08:39:00.000Z"
+  },
+  {
+    "title": "400 台机器人 24 小时练洗碗，每 5 分钟集体升级！Figure AI 死磕真机强化学习",
+    "summary": "点击查看原文>",
+    "link": "https://www.infoq.cn/article/ZMC9DQwdQB1DzvHre7oL?utm_source=rss&utm_medium=article",
+    "source": "InfoQ 中文",
+    "category": "news",
+    "pubDate": "2026-12-23T08:24:07.000Z"
+  },
+  {
+    "title": "7 款 Python 日志库能耗实测，从每秒 10 条到 1000 条",
+    "summary": "如果一个 Python 服务每秒只写几条日志，专门为了省电更换日志库，可能很难看出效果。加拿大曼尼托巴大学的 Anusha Waseem 和 Shaiful Chowdhury 用硬件功率计测量整机耗电量，对比了 Python 标准库 logging、Picologging、Loguru 等 7 种实现。研究共运行 5290 次测试，覆盖 6 档写入频率和 6 种消息长度，每条消息从 ...",
+    "link": "https://www.oschina.net/doc/848",
+    "source": "OSCHINA",
+    "category": "opensource",
+    "pubDate": "Wed, 23 Dec 2026 16:14:42 +0800"
+  },
+  {
+    "title": "Tell HN: Claude Is Stopping My Everything",
+    "summary": "Comments",
+    "link": "https://news.ycombinator.com/item?id=51019938",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 08:07:08 +0000"
+  },
+  {
+    "title": "七成新车搭载 L2，辅助驾驶的下一轮技术升级在哪里",
+    "summary": "点击查看原文>",
+    "link": "https://www.infoq.cn/article/Jk20Zwf0ETt503yoF8jO?utm_source=rss&utm_medium=article",
+    "source": "InfoQ 中文",
+    "category": "news",
+    "pubDate": "2026-12-23T08:05:17.000Z"
+  },
+  {
+    "title": "CogniviumDB Engine 深度解析：一个把“事实真相“与“派生索引“严格分开的嵌入式数据库引擎 - doiito",
+    "summary": "【摘要】CogniviumDB Engine 深度解析：一个把\"事实真相\"与\"派生索引\"严格分开的嵌入式数据库引擎 项目地址：https://github.com/doiito/CogniviumDB 如果你在做 AI Agent 记忆、知识图谱、RAG 或任何需要\"可审计事实 + 可查询派生\"的系统，这篇 阅读全文",
+    "link": "https://www.cnblogs.com/doiito/p/24057584",
+    "source": "博客园",
+    "category": "news",
+    "pubDate": "2026-12-23T08:03:00.000Z"
+  },
+  {
+    "title": "近九成企业已在用 AI，规模化的为什么仍是少数？｜2026 AI 落地复盘",
+    "summary": "点击查看原文>",
+    "link": "https://www.infoq.cn/article/0SpjRgmmKuNKhDKIINKG?utm_source=rss&utm_medium=article",
+    "source": "InfoQ 中文",
+    "category": "news",
+    "pubDate": "2026-12-23T08:00:00.000Z"
+  },
+  {
+    "title": "为什么越来越多人用 Rerank？ - 苏三说技术",
+    "summary": "【摘要】前言 最近这段时间，研究 AI 应用的小伙伴应该经常听到一个词：Rerank。 尤其是在做 RAG（检索增强生成）项目时，越来越多的开发者开始关注 Rerank。 以前我们做知识库问答，通常只需要考虑几个问题： 如何把文档转换成向量？ 如何选择 Embedding 模型？ 如何使用 Milvus、Q 阅读全文",
+    "link": "https://www.cnblogs.com/12lisu/p/24057648",
+    "source": "博客园",
+    "category": "news",
+    "pubDate": "2026-12-23T07:57:00.000Z"
+  },
+  {
+    "title": "Microsoft's 1.4B Buildings",
+    "summary": "Comments",
+    "link": "https://tech.marksblogg.com/ms-buildings-2026-11.html",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 07:44:01 +0000"
+  },
+  {
+    "title": "大模型、智能体、具身智能：未来三年 AI 的三条演进主线",
+    "summary": "点击查看原文>",
+    "link": "https://www.infoq.cn/article/Sau6ARSdB3HhOWe5jEzE?utm_source=rss&utm_medium=article",
+    "source": "InfoQ 中文",
+    "category": "news",
+    "pubDate": "2026-12-23T07:42:21.000Z"
+  },
+  {
+    "title": "【高阶语法篇12-面向对象与魔法方法】`__slots__` 内存优化：一个类的对象从 200 字节砍到 64 字节，代价是什么 - JasonCode编程",
+    "summary": "【摘要】一篇性能排查记录：某个压测服务里，10 万条执行结果对象占了几十 MB，有人提议「给类加个 __slots__，对象从 200 字节砍到 64 字节」。加上去以后，内存确实降了——但降幅要看怎么量：按 sys.getsizeof 把「实例 + 字典」相加是 344 → 64 字节，按 tracema 阅读全文",
+    "link": "https://www.cnblogs.com/yinjia/p/24026813",
+    "source": "博客园",
+    "category": "news",
+    "pubDate": "2026-12-23T07:40:00.000Z"
+  },
+  {
+    "title": "BeikeShop 更新 v3.0 开放免费下载！内置 AI Agent，支持 MCP 协议",
+    "summary": "前言： 继 BeikeShop v2.0 开放免费下载后，我们现已面向所有用户开放免费下载 BeikeShop v3.0 。现在，个人开发者和企业用户现在均可免费获取系统源码，自行安装部署和二次开发。 这次 v3.0 的主要变化集中在 AI Agent 集成、AI 能力二次开发、商城 API 开放以及系统性能与安全优化。以下是本次的主要更新内容。 一、内...",
+    "link": "https://www.oschina.net/news/504492",
+    "source": "OSCHINA",
+    "category": "opensource",
+    "pubDate": "Wed, 23 Dec 2026 15:33:07 +0800"
+  },
+  {
+    "title": "极简拼音输入法 开发纪实之一 了解 TSF API - 重庆Debug",
+    "summary": "【摘要】最近我开源了一个输入法，项目地址先放这儿：https://github.com/whyb/PinYinIME 。 做这个输入法的原因，说穿了没什么技术上的雄心。我就是想找一个安静、可信、能长期用的拼音输入法。受够了弹窗广告、关不掉的推广，以及“只是装了个输入法，怎么又多了浏览器和清理工具”这种事。输 阅读全文",
+    "link": "https://www.cnblogs.com/hyb1/p/24057362",
+    "source": "博客园",
+    "category": "news",
+    "pubDate": "2026-12-23T07:33:00.000Z"
+  },
+  {
+    "title": "第8篇 运维优化：让产线持续赚钱 - amone",
+    "summary": "【摘要】一、本篇解决什么问题 产线验收通过、交付投产，工作还没结束。本篇讲日常维护、备件管理，以及如何识别瓶颈、持续优化。 二、先建立直觉：汽车保养与省油 产线像汽车：要定期保养（换油、检查）才能长寿；要想省油（提效率），得分析驾驶习惯和路况（瓶颈）。运维的目标就是延长寿命+持续优化效率。 三、工程原理：维 阅读全文",
+    "link": "https://www.cnblogs.com/amone/p/24057189",
+    "source": "博客园",
+    "category": "news",
+    "pubDate": "2026-12-23T07:22:00.000Z"
+  },
+  {
+    "title": "Baldur's Gate II",
+    "summary": "Comments",
+    "link": "https://www.filfre.net/2026/12/baldurs-gate-ii/",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 07:10:24 +0000"
+  },
+  {
+    "title": "Using GitHub from IPv6-only hosts",
+    "summary": "Comments",
+    "link": "https://bitblueten.de/posts/2026-01-24-github-ipv6/",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 07:02:00 +0000"
+  },
+  {
+    "title": "MateOne v0.2.0 发布：用任意模型跑 30 款编程 CLI，本机自动脱敏、前后端同仓开源",
+    "summary": "电脑上同时装了 Claude Code、Codex、Kimi Code、Gemini CLI、Aider 的人，大概率都遇到过同一堆烦心事： 切工具就要切终端、切配置，上下文各跑各的； 没买某家官方订阅，CLI 根本没法直接连本地 Ollama 或自己的 Key； 往云端发公司代码，总担心 .env、Token 或内网地址不小心带出去； 团队想统一做权限、审批和费用统...",
+    "link": "https://www.oschina.net/news/504489",
+    "source": "OSCHINA",
+    "category": "opensource",
+    "pubDate": "Wed, 23 Dec 2026 14:56:02 +0800"
+  },
+  {
+    "title": "刚重掌英伟达，黄仁勋就开始为离场做准备：亲手写下 CEO 接班人计划，部分芯片只租不卖",
+    "summary": "点击查看原文>",
+    "link": "https://www.infoq.cn/article/f8RZqKPql6vRLi0SCZ8L?utm_source=rss&utm_medium=article",
+    "source": "InfoQ 中文",
+    "category": "news",
+    "pubDate": "2026-12-23T06:51:57.000Z"
+  },
+  {
+    "title": "怀旧手记｜东芝 Portege：从 3010CT 到 R500，东芝上演的两次「世界最轻薄」",
+    "summary": "从东芝到夏普，Portege 系列的定义一直未曾改变——为那些要求最薄、最轻、极致移动性的人设计。查看全文",
+    "link": "https://sspai.com/post/119597",
+    "source": "少数派",
+    "category": "tools",
+    "pubDate": "Wed, 23 Dec 2026 14:49:49 +0800"
+  },
+  {
+    "title": "讯飞开放平台语音测评产品白皮书",
+    "summary": "点击查看原文>",
+    "link": "https://www.infoq.cn/minibook/aTkbgptuHtNGT4ubyTte?utm_source=rss&utm_medium=article",
+    "source": "InfoQ 中文",
+    "category": "news",
+    "pubDate": "2026-12-23T06:49:31.000Z"
+  },
+  {
+    "title": "“用自己的猫对抗你们的神！”Mistral CEO 炮轰 Anthropic：当年靠开源学，如今搞限制？",
+    "summary": "点击查看原文>",
+    "link": "https://www.infoq.cn/article/pfm1zFMOuKRAK03BpgrG?utm_source=rss&utm_medium=article",
+    "source": "InfoQ 中文",
+    "category": "news",
+    "pubDate": "2026-12-23T06:44:22.000Z"
+  },
+  {
+    "title": "Targeted model compression leads to compute multipliers",
+    "summary": "Comments",
+    "link": "https://www.doubleai.com/research/compression-and-mechanistic-intervention",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 06:36:28 +0000"
+  },
+  {
+    "title": "企业 AI 落地的分水岭，藏在第一个业务问题里 ｜ 技术趋势",
+    "summary": "点击查看原文>",
+    "link": "https://www.infoq.cn/article/fEHKrvgX8KapyASUba6D?utm_source=rss&utm_medium=article",
+    "source": "InfoQ 中文",
+    "category": "news",
+    "pubDate": "2026-12-23T06:27:37.000Z"
+  },
+  {
+    "title": "Moonshot Kimi 3.2 Flash",
+    "summary": "Comments",
+    "link": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Wed, 23 Dec 2026 06:27:34 +0000"
+  },
+  {
+    "title": "Google 承认 Gemini 3 掉队，用一年把 Agent 编程能力追了回来",
+    "summary": "12 月 22 日 Google 官方博客放出一篇问答，受访者是 Google DeepMind 负责 Gemini 后训练的副总裁 Melvin Johnson。开篇第一个问题问的是「Google 是怎么以这样的速度和质量回到前沿 AI 行列」，他的回答没有铺垫：一年前 Gemini 3 很强，但 agentic coding 起来之后，他们确实有明显缺口。 他的原话是：「与其对外界的...",
+    "link": "https://www.oschina.net/news/504487/google-deepmind-gemini-post-training-qa-melvin-johnson",
+    "source": "OSCHINA",
+    "category": "opensource",
+    "pubDate": "Wed, 23 Dec 2026 14:26:19 +0800"
+  },
+  {
+    "title": "AI 时代，中国高校将走出怎样一代创业者？",
+    "summary": "点击查看原文>",
+    "link": "https://www.infoq.cn/article/gjxN60jsgZUrVkHffFUB?utm_source=rss&utm_medium=article",
+    "source": "InfoQ 中文",
+    "category": "news",
+    "pubDate": "2026-12-23T06:19:14.000Z"
   },
   {
     "title": "虚拟机启动不了，还要拆磁盘修？微软重构 Azure VM 故障恢复流程",
@@ -56,116 +840,12 @@
     "pubDate": "2026-12-23T06:00:00.000Z"
   },
   {
-    "title": "[问与答] 有没有什么好用的开源的邮箱收发软件",
-    "summary": "最好有管理端能管理所有邮箱的。\n能集成 ai 的。",
-    "link": "https://www.v2ex.com/t/1266941#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:59:24.000Z"
-  },
-  {
-    "title": "[程序员] 搞副业，广撒网 + 睡大觉，居然还真让我等到竞品跑路了……",
-    "summary": "前文传送门：做了个 X (Twitter) 数据 API，10 刀 12 万条推文，按量付费不过期，兼容 twitterapi.io\n之前因为自己做的几个项目需要用到推特 API，市面上的又贵又不稳定，还容易跑路，干脆就自己整了个号池，自己跑了大概一个月，后面又让 AI 加了一层，包装成了个 SaaS 服务。\n上线之后也没怎么推广过，靠自然流量偶尔有几个用户进来，实际上我自己几个项目就占了大概 80%-90% 的用量，主打一个自用。\n然后从 19、20 号开始，突然陆陆续续来了不少新付费用户。\n\n我还寻思 V 站发个帖子效果这么好么，回去看了眼帖子，也没几个人回复啊，再看了眼后台，来的还基本都是欧美用户。\n刚好有个用户发邮件来咨询，回邮件的时候顺便问了下他是怎么找到我的，才知道是 twitterapi.io 停服了，他在 Google 上搜替代品搜到的。\n我之前做 XFeedAPI 的时候就是拿 twitterapi.io 当主要竞品的，常用接口也是照着它做的，首页上还专门写了兼容 twitterapi.io，估计因为这个原因给我带了不少搜索流量过来。\n这泼天的富贵差点没接住，号池都快给干空了，临时给搜索接口加了点限速，后面又补了一批号才恢复，上调限速。\n看了下时间，twitterapi.io 是 19 号停服的，我 20 号在 V 站发帖还特意把兼容 twitterapi.io 写在了标题里。\n拿他当竞品，他停服了我还是听自己用户说的。后面又跑回去给原帖补了个 append，写了下替换的说明。\n……\n感觉以后自己内部用的一些东西，都可以顺手包装一下放出来，反正自己也得用，也得维护。\n某种意义上也是睡大觉理论了，多做点项目上线，然后等竞品倒闭……",
-    "link": "https://www.v2ex.com/t/1266940#reply1",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:58:43.000Z"
-  },
-  {
-    "title": "[分享发现] agy reset 12.25",
-    "summary": "source: https://x.com/gaoyy9/status/2135555667268374796",
-    "link": "https://www.v2ex.com/t/1266938#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:51:05.000Z"
-  },
-  {
-    "title": "[分享发现] 115 会员上传大量文件会封号",
-    "summary": "最近跟车上了 115 大会员，结果上传资源发现直接封号，找客服说这是正常的，要我遵守相关规定，告诉我文件要一个一个传，不能一起传，我算了下，一个一个文件传，把 115 网盘上传满要 112 年...\n之前没在意过，因为 115 好多文件都是检测如果 115 服务器有直接识别，但一旦你的资源 115 服务器不存在，则按照上传陌生文件来判定，如果你上传的文件在 115 服务器不存在，就大概率会被封号。\n每次封号会持续 4 天，4 天内不得操作 115 网盘。",
-    "link": "https://www.v2ex.com/t/1266937#reply7",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:49:12.000Z"
-  },
-  {
     "title": "综述的筛选规则，应该写成可执行的判定条件 - 键盘敲冒烟",
     "summary": "【摘要】做项目的都知道，需求写成\"系统要稳定\"没法落地，得写成\"连续运行 72 小时无中断\"。写综述的筛选标准是同一个道理。 \"高质量的文献\"\"相关的研究\"这类描述，本质上和\"系统要稳定\"一样——听起来对，但无法执行，也无法复核。 把筛选规则当判定函数来写，需要三个要素：输入、条件、输出。 输入是检索到的候 阅读全文",
     "link": "https://www.cnblogs.com/ai-research-notes/p/24055995",
     "source": "博客园",
     "category": "news",
     "pubDate": "2026-12-23T05:47:00.000Z"
-  },
-  {
-    "title": "[推广] A6API：每天可领 1000 万 token，万家商家比价，留言 ID 再加 1000 万",
-    "summary": "开门见山：这是我自己做的站，推广帖，不感兴趣直接划走就行。\n这次主要更新免费额度：注册后每天可以在站内领取 1000 万 token 先试用。在本帖留言你的 A6API 用户编号，我核对后会再加 1000 万。同一账号只加一次，批量处理，不是实时到账。\n网站：https://a6api.ai\nA6API 是什么？\n它不是一家普通的中转站，而是一个 API 市场：上万家商家在上面挂牌卖同样的模型，价格、速度、成功率都摆在广场上，你自己比、自己选。\n买家：\n同一个模型很多家在卖，谁便宜、谁快，一眼就能看到\n智能路由：一家渠道不稳定，会自动换下一家，不用自己盯着切\nClaude、GPT、Gemini、DeepSeek 等主流模型都有，生图、视频模型也有\n兼容 OpenAI 格式，Cherry Studio、Claude Code 等工具填 key 就能用\n卖家：\n手里有货源、有号，可以直接上架挂牌\n买家直接下单，收益可提现，不用自己拉客、做站\n下游中转站：\n自己开中转站的佬友，可以把 A6API 当上游货源\n上万家商家竞价，进货成本更低，差价就是利润\n怎么领：\n打开上面的网站注册；\n在站内 Free Tokens 入口领取每天的免费额度；\n回本帖留言你的 A6API 用户编号，等待核对后加一份。\n用着不满意不充值也没关系，先试再说。有问题直接在帖子里问，我会逐条回复。",
-    "link": "https://www.v2ex.com/t/1266936#reply2",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:42:51.000Z"
-  },
-  {
-    "title": "[游戏] [自荐] 星入幻境 XEROSH 更新：66 款原创网页游戏，全站成就系统上线，免下载免注册即玩（附英文版）| 66 original browser games",
-    "summary": "大家好，我是 XEROSH（星入幻境）的开发者。这是一个一人维护的原创网页游戏站，目前有 66 款游戏，打开浏览器就能玩：免下载、免注册，电脑 / 平板 / 手机都支持，站内可切换简体中文、繁體中文和 English。\n地址：www.xrhshui.com\n之前在 V 站发过几次帖，这次带来的是两样新东西，再补一份英文版介绍。\n1. 全站成就系统上线\n66 款游戏现在每一款都有 8 个成就，全站共 588 枚金属质感的 3D 徽章。徽章可以转着看，翻到背面有站标、你的昵称和领取日期。解锁时徽章会出现并在三秒内淡出，不会打断游戏；已有的本地进度会自动补上徽章。\n2. 现在站里有什么\n21 款 Three.js WebGL 3D 游戏：3D 竞速、开放世界 RPG、第一人称射击、篮球、网球、登山……\n18 款 WebRTC 好友房联机：把私密邀请链接发给朋友就能跨设备对战，P2P 直连，连不上自动走中继。不需要账号，没有陌生人匹配，也没有自由聊天。\n22 款带全球 Top 100 排行榜：成绩自愿提交，点“取消”不会发任何请求。\n其余是平台跳跃、解谜、策略、模拟、体育、棋牌等类型。\n首页刚支持按中英文名搜索游戏，也可以按分类筛。\n一直坚持的几条\n每次打开默认静音，想听声音自己点开。\n存档在浏览器本地，更新不会清档。换设备用“存档迁移”，在前端用 AES-256-GCM 加密导出再导入，不经过服务器。\n挑几款放图\n\nSKYBEAM RALLY 云轨弹珠赛：8 颗弹珠在 15 条高架赛道上竞速，赛道没有护栏，掉下去等一会儿会回到赛道。可以单人，也可以和好友联机。\n\nAPEX RACER：3D 山路竞速，9 条赛道、9 台车、36 场职业生涯，可以和朋友并排发车。\n\nZEPHYR REALMS：3D 开放世界 RPG，5 个区域，攀爬、风之翼滑翔、四元素反应。\n\nSKYWARD：登山模拟，从森林一路走到雪线以上，登上约 11000 米的山顶。\n\nLIMINAL DESCENT：第一人称后室迷宫，在三座迷宫里找齐三把钥匙，躲开 Roamer，可以和朋友开私密房一起逃。\n\nASTRAFLORA：种分形戴森树、跨星系对战的太空策略。\n玩的时候遇到 bug、手感或者平衡上的问题，欢迎回帖告诉我。\nwww.xrhshui.com\nEnglish\nHi, I'm the developer of XEROSH — a one-person collection of original browser games. There are 66 games now, all playable instantly: no download, no sign-up, on desktop, tablet or phone. The site has English, Simplified Chinese and Traditional Chinese editions.\nURL: www.xrhshui.com\nI've posted here a few times before. Two things are new since then, plus this English write-up.\n1. Achievements are live across the whole site\nEvery one of the 66 games now has 8 achievements — 588 metallic 3D badges in total. You can rotate a badge to catch the light, and flip it over to see the site logo, your nickname and the date you claimed it. Badges appear when unlocked and fade out within three seconds, so play is never interrupted, and existing local progress is backfilled automatically.\n2. What's in the collection\n21 Three.js WebGL 3D games: racing, an open-world RPG, a first-person shooter, basketball, tennis, hiking…\n18 WebRTC friend-room multiplayer games: send a private invite link and play cross-device over P2P, with automatic relay fallback. No accounts, no stranger matchmaking, no free-text chat.\n22 games with voluntary global Top 100 leaderboards — hitting Cancel sends zero network requests.\nPlus platformers, puzzles, strategy, simulation, sports and board games.\nThe home page just gained search by a game's English or Chinese name, with category filters.\nA few principles\nAudio is muted on every load until you opt in.\nSaves live in your browser and survive updates. Switch devices with Save Transfer, an AES-256-GCM encrypted export/import that never touches a server.\nScreenshots (above)\nSKYBEAM RALLY — eight marbles race on 15 elevated tracks with no guardrails; solo or with a friend.\nAPEX RACER — 3D mountain-road racing with a 36-event career; start side by side with a friend.\nZEPHYR REALMS — open-world RPG across 5 regions with climbing, gliding and elemental reactions.\nSKYWARD — a hiking sim from the forest to an ~11,000 m summit.\nLIMINAL DESCENT — a first-person Backrooms maze: find three keys, slip past the Roamer, escape together in a private room.\nASTRAFLORA — grow fractal Dyson trees and duel across star systems.\nBug reports and feedback on feel or balance are very welcome in this thread.\nwww.xrhshui.com",
-    "link": "https://www.v2ex.com/t/1266935#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:41:50.000Z"
-  },
-  {
-    "title": "[分享创造] 做了一个 Agent 上下文分享 skill",
-    "summary": "网址: https://acs.akawa.ink/\nhttps://github.com/ety001/agent-context-share\n就是一个没啥技术门槛的工具类 skill.\n项目开源，可以自行搭建自己的服务。",
-    "link": "https://www.v2ex.com/t/1266934#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:38:31.000Z"
-  },
-  {
-    "title": "[推广] [送码] 自己做的一个 AI 生图工作台 & API 中转，0.01/张",
-    "summary": "API 站：https://api.uxmio.com\n生图站：https://image.uxmio.com 有无限画布 工作流等\n送码，一码可生成 100 张图：\nUXM-WNS8-MPQL-RB7Y\nUXM-Y4YD-JRWN-YPK4\nUXM-3369-BBBR-AUW6\nUXM-WF96-Z78S-Q5S5\nUXM-N6UE-JVPL-ZE5J\nUXM-ZDVD-WY6A-ZUAA\nUXM-8Z97-65LM-G9CG\nUXM-SM57-AAK9-3CRT\nUXM-JT32-7PSK-5QRR\nUXM-MB3Z-JRT8-AX2Y\nUXM-W7N7-C9Y3-YLA3\nUXM-2S2Y-5L8X-FP8Z\nUXM-5SY3-XQNL-678J\nUXM-KYPL-5GY5-YEYX\nUXM-KN22-GQ2N-JB43\nUXM-LXBD-PDGP-J79P\nUXM-JVT8-4UGX-HDCT\nUXM-YRZS-JRY5-QABV\nUXM-YP5D-9JLM-L3J9\nUXM-7ELG-FT3K-PSHJ",
-    "link": "https://www.v2ex.com/t/1266933#reply1",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:38:25.000Z"
-  },
-  {
-    "title": "[分享创造] 做了一款跨应用的划词软件，支持悬浮球、工具条、二级菜单、 PPT 排版、图片作为背景皮肤，支持 Windows 和 MAC，欢迎大家提意见",
-    "summary": "我用过不少划词工具，感觉要么功能太少（比如豆包那些），要么功能一多，找起功能来很麻烦。于是自己做了一个，支持二级菜单，支持最近使用，嫌工具栏挡视线的话也可以换成悬浮球。皮肤也可以自定义。支持 Windows 和 macOS 。下面是真实界面，欢迎大家提意见。\n一划（SelectDo）是一款跨应用划词工具，提供悬浮球和横向工具栏两种显示模式，两者都支持二级菜单。在浏览器、Word 或代码编辑器中选中文字，就能在选区旁直接复制、搜索、翻译或调用 AI。在 PowerPoint 中选中图形，还能用同一套工具栏给 PPT 排版。\nGitHub（软件目前仍在持续开发和优化中）：https://github.com/bitbrook/selectdo\n悬浮球与横向工具栏\n悬浮球可以减少遮挡。选中文字后，旁边只显示一个小球，将鼠标移到球上或者单击，就会展开纵向工具栏。\n\n横向工具栏（见下方）会直接显示常用按钮。经常需要连续摘录资料的话，可以把「复制」「追加复制」放在最前面，选完文字直接点。\n二级菜单\n两种模式都支持二级菜单，方便管理各类功能。比如选中一个项目名，展开「搜索」，可以用 Google 查资料，也可以去 GitHub 找源码。搜索网站支持自定义。\n\nPPT 对象排版\n在桌面版 Microsoft PowerPoint 中框选多个对象，工具栏会出现在对象旁边。下图演示了如何将几个大小不一的矩形统一尺寸、对齐、等距分布，再一起旋转。\n\n还支持调整图层顺序、组合对象等操作。Windows 和 macOS 均可在「设置 → 功能中心 → 应用联动」中启用「PowerPoint 工具」。\n自定义外观\n工具栏可以只显示图标，也可以同时显示文字。背景支持纯色、渐变和自定义图片，悬浮球图标也可以更换。\n\n文件路径定位\n选中文件或文件夹路径，在「文件路径」菜单中选择「在文件管理器中显示」，即可打开对应位置。下图以定位 VS Code 的用户配置文件夹为例。\n\n其他功能\n多源翻译　在设置中启用多个翻译源后，选中文字并点击「翻译」，即可在同一窗口对比各个翻译源的译文。\n文本处理　支持 PDF 断行整理、繁简转换、列表去重与排序、字数统计。\nWord 排版　将常用的字体、行距和缩进保存为排版方案，选中段落后直接套用。\nAI　接入自己的模型服务，通过自定义提示词添加解释、总结、润色等操作。\n终端、词典、数字统计、Obsidian 联动\n常用功能可以在功能中心按需启用。工具栏上显示哪些按钮、按什么顺序排列，都可以自己设置。\n\n下载与反馈\n欢迎大家下载试用，安装包也不算太大 10 多 MB。软件目前仍在持续开发和优化中，欢迎大家下载体验。使用过程中遇到的问题或功能建议，可以留言，也可以通过 GitHub Issues 反馈。https://github.com/bitbrook/selectdo\n点击下载一划",
-    "link": "https://www.v2ex.com/t/1266932#reply1",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:34:58.000Z"
-  },
-  {
-    "title": "Andreessen Horowitz has invested in 'nudify' apps and sex chatbots",
-    "summary": "Comments",
-    "link": "https://www.ft.com/content/0efebbc8-b889-4637-b25b-957761dfde03",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Wed, 23 Dec 2026 05:33:56 +0000"
-  },
-  {
-    "title": "[Local LLM] 2026.12.23",
-    "summary": "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF\nISTA-DASLab 搞了 Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF，把模型压缩到 16G 以下，16G vram 的 p100，能塞进 1M context，虽然 decode 掉到了 个位数，但是能打，比 qwen3.8 flash next 强。262k context，decode 能维持在 10 tok/s。",
-    "link": "https://www.v2ex.com/t/1266930#reply1",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:32:02.000Z"
-  },
-  {
-    "title": "[分享创造] 现在提交备案的游戏是不是数量暴增了，要等好久，刚做了个微信小游戏，备案等了一个多月。。",
-    "summary": "看了下微信小游戏后台的通知记录\n第一次做微信小游戏，其实几年前做小程序的时候就有这个想法，只是技能点有限..\n整套流程还是比较熟悉的，就是小游戏比小程序多了一个小游戏备案的环节，前后加起来足足有 35 天...\n之前看到有人说备案的时候选单机游戏可以在备案之前就发布，没有实测，但是今天好像又听说微信不让这样搞了开始封禁了，不清楚具体啥情况\n我当时备案的时候直接选了联网游戏，因为要同步存档还有全服排行榜啥的\n第一次做，刚上线，完全没有游戏开发经验..大家可以试玩一下，提提意见和建议。\n放几张图片吧",
-    "link": "https://www.v2ex.com/t/1266929#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:29:02.000Z"
-  },
-  {
-    "title": "[分享创造] 做了一个纯本地 Windows 多机容错并联 + 72DPI 防伪彩分流 + 热文件夹自动打印引擎 PrintSplitter v1.7.0，支持 21 种格式直打与所见即所得双面预览",
-    "summary": "大家好，分享一个打磨了挺久的 Windows 原生桌面生产力工具 **PrintSplitter (v1.7.0)**（.NET 10 / WPF x64，全链 Certum Authenticode + RFC3161 签名，已过微软 SmartScreen，Microsoft Store 审核中）。\n最初做它是为了解决办公、教务印卷与招投标场景里 Windows 原生 Printer Pooling 的几个硬伤，现在已经把「防伪彩分流」「A3/A4 矢量几何自动切盒」「热文件夹 7×24 无人值守自动打印（对标海外 $499 FolderMill）」「21 种格式直打 + 真实双面预览」和「本地 AI / MCP 硬件安全护栏」做成了闭环：\n所见即所得双面预览 & 21 种格式直打（v1.7.0 新增）：内置交互式真实双面打印预览（支持 Ctrl+S 热重载），可直接拖入 PDF、图片及 21 种常见办公格式直打（Office/WPS 优先调用，无授权环境自动走 LibreOffice 开源兜底），发往打印机前就能逐页看清正反面与分流结果。\n热文件夹 7×24 后台无人值守容错流水线（对标海外 $499 FolderMill）：把业务系统导出的 PDF/图片/Office 丢进监控目录，后台自动走文件就绪稳定性检测、SHA-256 去重、彩黑/双纸盒/多机容错路由，并在完成后自动归档或隔离异常文件（详见 https://printsplitter.com/foldermill-alternative.html ）。免费版直接开放 1 条模拟热文件夹零耗纸试跑。\n突破同驱动限制的应用层并行阵列：Windows 打印机池要求完全相同的驱动，而现实办公室往往是 HP + Brother + 理光混装。PrintSplitter 在应用层按确定性整份块（默认 25 份/块，奇数页双面自动补空白背面防跨份串页）动态派单，内置 390 款签名型号目录做 PrintTicket 预检；单机离线/卡纸经 3 次/15s 去抖自动把未下发分块改派给其余健康队列。\n72 DPI 像素级防伪彩 + 双面物理纸张对 (2k-1, 2k) 切分：很多扫描 PDF 肉眼是黑白字但挂在 RGB 色彩空间，按张计费的租赁复合机会直接按彩印扣费。逐页跑 72 DPI 色度扫描，伪彩灰阶强制纠偏走黑白机/黑白 PrintTicket，真彩走彩机，并在黑白叠自动插入右侧黑条占位抽纸页 + 合拢清单。\n混合幅面矢量路由（±4.1mm 扫描抖动容差）：同一份 PDF/Office 文档混有 A4 + A3（或北美 Letter + Legal）时，支持厂商 PrintSchema 自动注入 Tray1 / Tray2 1:1 直出，或跨 A4 机 + A3 机自动拆单。\n本地 SQLite WAL 状态机与 UNKNOWN 防重打锁：全程零文档上云；断电或 Spooler 崩溃后凡是无法证明物理出纸是否完成的分段，重启强制锁死为 UNKNOWN 态，禁止盲目一键重打浪费整包纸。\n给硬件加安全锁的本地 MCP Server（com.printsplitter/printsplitter）：内置 PrintSplitter.Mcp.exe，走 stdio <-> PipeOptions.CurrentUserOnly 本机命名管道（零端口暴露，设置里默认关闭），提供 16 个 L1/L2/L3 分层工具（含热文件夹只读观测，规则文件由桌面端 DPAPI 加密保护）；LLM 可以自由跑文档分析、分单预览和零耗纸模拟（带 _meta.progressToken 流式进度），但任何触发 request_physical_print 或 request_reprint 的物理消耗操作，桌面端强制弹出无默认回车焦点、超时自动拒绝的 HITL 确认窗。\n软件启动默认运行在永久免费的零耗纸模拟模式（免费开放 1 条模拟热文件夹，另含 14 天真机全功能试用），不连打印机也能完整跑通调度、热文件夹流水线、彩黑识别与 MCP 工具链。\n官网：https://printsplitter.com/?utm_source=v2ex&utm_medium=community&utm_campaign=v2ex_create\n安装包直链（v1.7.0 Setup EXE，81.5 MB）：https://dl.printsplitter.com/releases/PrintSplitter-Setup-1.7.0-win-x64.exe?utm_source=v2ex&utm_medium=community&utm_campaign=v2ex_create\n热文件夹自动打印对比页（FolderMill 替代）：https://printsplitter.com/foldermill-alternative.html?utm_source=v2ex&utm_medium=community&utm_campaign=v2ex_create\nMCP 公开文档与 Schema 仓：https://github.com/zsqo/printsplitter-mcp\n官方 MCP Registry：com.printsplitter/printsplitter\n欢迎 V 友体验拍砖！评论区留个使用场景（比如网管运维、打标书/试卷、或者折腾本地 MCP），抽 10 位 V 友送一年专业版授权码。",
-    "link": "https://www.v2ex.com/t/1266928#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:23:21.000Z"
   },
   {
     "title": "附：Python 基础语法（附配套练习题含答案） - 老丁的自我修养",
@@ -176,52 +856,12 @@
     "pubDate": "2026-12-23T05:18:00.000Z"
   },
   {
-    "title": "[推广] 两百多家企业在用的 Claude 接入，送你 10 美元",
-    "summary": "两百多家企业、数万名开发者，是 aicoding.inc 目前的用户规模。\n群里有个用户讲过他的经过：一开始他只是进社群领了 10 美元额度，拿 Claude Code 跑个顺手的小脚本。两天后他觉得响应够快，就把项目里的单元测试补全工作也交给了它。一个月后，他们组四个人的工具都把请求指向了同一个地址。后台用量是他自己发出来的，不是我们编的。\n按 1.9 折、2.9 折、4.9 折三档扣费，花了多少，后台随时能查到。国内直连，Claude Code、Cursor、Cline 改一个环境变量就能用。\n你可以先领 10 美元，用你手头真实的活跑几天，值不值得留着用，自己判断。",
-    "link": "https://www.v2ex.com/t/1266926#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:14:35.000Z"
-  },
-  {
-    "title": "JP Morgan AI Tracker report [pdf]",
-    "summary": "Comments",
-    "link": "https://am.jpmorgan.com/content/dam/jpm-am-aem/global/en/insights/eye-on-the-market/ai-tracker-amv.pdf",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Wed, 23 Dec 2026 05:03:17 +0000"
-  },
-  {
-    "title": "[AI Tools 精品 AI 工具导航] 用 AI 出图、修图后，发布前我会先清掉文件里的 AI 标签和 EXIF——分享我的做法",
-    "summary": "节点里讲工具使用，这篇就按「我怎么用」来写，顺带介绍工具本身（我自己做的，链接放后面）。\n我为什么要在流程里加这一步\n我用 AI 出图、修图的流程大概是：生成 → 挑图 → 局部改 → 导出 → 发给客户 / 发到平台。\n相机拍的：GPS 坐标、手机型号、拍摄时间全在 EXIF 里\n编辑软件导出的：XMP 里有软件名和编辑历史\nAI 生成的：C2PA / Content Credentials 清单、JUMBF 容器，有的还带 prompt、seed、steps 这类生成参数\n预览图上看不见，但文件发给客户或被人下载时就一起出去了。\n我现在的做法（工作流里的位置）\n导出之后、交付之前过一遍清理：\n先看这个文件带了什么（有没有 C2PA、有没有 GPS）——只对要发给客户的图做\n剥掉元数据\n再用查看器打开确认一次干净\n我用的工具：AI Metadata Remove （自己做的，纯浏览器本地跑）\n好用在哪\n文件不上传。用 File API 读进浏览器，JS 解析、删元数据容器、Blob URL 下载。客户图这种不方便上传的东西这点很关键。\nJPEG / PNG / WebP / GIF 是无损剥：不动压缩数据，只删元数据块，画质和文件大小基本不变。\n删完不留空，用测出来的事实重建一份小记录（格式、尺寸、宽高比、方向、色彩模型）。这点对交付重要——很多看图软件看到完全没有元数据会出问题。\n批量一次 30 张、可打 ZIP；HEIC / AVIF 也能处理（本地解码转 JPEG，有损）。\n免费，不用装插件、不用注册。\n不好用 / 边界（这块更重要）\n只处理图片，PDF 和视频不行。\nSynthID 这类写进像素的水印去不掉，它本来就不是元数据。\n去元数据 ≠ 证明这图是真实拍摄的，只是不再带原来那份声明，别当来源证明用。\nHEIC / AVIF 是有损转码，要无损就别走这条。\n不编造元数据（不会塞个假相机型号进去）。\n踩过的坑，做类似东西的人可能用得上\n有的库会重新编码整张图，画质掉一截。所以 JPEG / PNG / WebP / GIF 只做容器级删除。\n删掉 EXIF 里的 orientation 之后，竖拍的图下载出来会横过来，所以写回一条最小的 orientation 记录。\nHEIC / AVIF 解码要 WASM，包不小，改成按需加载。\n什么情况不建议用\n要交相机原始文件（保留 EXIF 对客户有用，比如摄影交付要留拍摄参数和版权）\n需要留下内容凭证（Content Credentials）来声明作者，那就别删\n只想换格式，ffmpeg 或在线转换就够\n界面是英文的（这站面向海外搜索流量做的），中文用户直接能用。\n想听的意见：有没有常见的元数据块我漏了？批量、移动端 Safari 哪里有坑？",
-    "link": "https://www.v2ex.com/t/1266925#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T05:01:04.000Z"
-  },
-  {
     "title": "AI 智能体时代的架构即代码：来自 FINOS CALM 的实践启示",
     "summary": "点击查看原文>",
     "link": "https://www.infoq.cn/article/INArW2rW1RWsE5JAmUQX?utm_source=rss&utm_medium=article",
     "source": "InfoQ 中文",
     "category": "news",
     "pubDate": "2026-12-23T05:00:00.000Z"
-  },
-  {
-    "title": "[问与答] token 焦虑了 token plan 动不动缩水 shutdown 是否自建保底更有安全感",
-    "summary": "连豆包 ds 都不给免费配额了",
-    "link": "https://www.v2ex.com/t/1266924#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T04:50:31.000Z"
-  },
-  {
-    "title": "Disproof of a Flagship Hypothesis Leaves Computer Scientists Reeling",
-    "summary": "Comments",
-    "link": "https://www.quantamagazine.org/disproof-of-a-flagship-hypothesis-leaves-computer-scientists-reeling-20261221/",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Wed, 23 Dec 2026 04:46:16 +0000"
   },
   {
     "title": "UTM 5 brings snapshots and disposable VMs to Apple Virtualization",
@@ -238,126 +878,6 @@
     "source": "博客园",
     "category": "news",
     "pubDate": "2026-12-23T04:44:00.000Z"
-  },
-  {
-    "title": "[程序员] 给独立站加 苹果授权登录 功能，除了注册为开发者，交钱外，需要买一个苹果硬件来完成注册/交费 这 2 步吗？",
-    "summary": "",
-    "link": "https://www.v2ex.com/t/1266923#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T04:38:57.000Z"
-  },
-  {
-    "title": "[程序员] 感觉软件快到头了，有开始搞硬件的吗？",
-    "summary": "想问问已经在搞的各位：\n软件转硬件大概有个什么 Roadmap？\n画图、打板、调试平时都用什么工具？",
-    "link": "https://www.v2ex.com/t/1266922#reply15",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T04:34:02.000Z"
-  },
-  {
-    "title": "[分享创造] 我做了一款 macOS 上的快速预览工具 Peeka，直接按空格预览大多数的文件类型（送 20 份 Pro）",
-    "summary": "大家好，我做了一款 macOS 上的快速预览工具，叫做 Peeka，想分享给大家来使用，马上就元旦了，送大家 20 个 Pro 激活码，欢迎来体验\n为什么开发 Peeka\n在有开源 quicklook、其他快速预览软件的情况下为什么重复开发\n电脑上安装的好多开源 ql 插件已经停止更新了\n部分预览 app 支持的文件类型有限，我需要少安装 app，一款 app 能够预览尽可能多的文件类型\n预览的信息偏少，缺少信息的结构化展示，例如预览 JSON 可以以列表、思维导图形式预览，log 文件通过表格形式预览，查看音频、视频元信息等\nPeeka App 目前支持什么类型的文件预览：\n开发文件：APK、IPA、APP、AAB、AAR、Xcode 工程、XCFramework 等，可以查看应用版本、架构、依赖等信息。\n文档和代码：Markdown 渲染、JSON、YAML、TOML 及源代码高亮。\n数据库：SQLite 表结构、字段和数据记录预览。\n压缩包：ZIP、TAR、7z、JAR 等，无需解压即可查看文件列表。\n音视频：支持兼容的 FLAC、MKV、WebM、AVI 等文件，还补充了部分系统无法正常播放的 MP4 编码支持。\n其他文件类型的支持还在开发中\n实际产品截图\nAPK 预览\nApp 预览\n\n\n\n\n\n\n\n\n数据库预览\nZIP 预览\n\n\n\n\n\n\nMermaid 预览\n音频预览\n\n\n\n\n\n\n其他说明\nApp 的 UI 界面由我自己手工设计\n代码由 Codex 开发实现\n目前还在积极开发中，还有很多内容类型没有添加，已经实现的预览还需要进一步优化，例如优化 数据库预览的 UI，提升产品性能，添加主题支持等\n本文 AI 含量 10%，用于列出目前已经支持的文件类型\nPeeka 支持 macOS 14 及以上版本，部分媒体解码功能需要 macOS 15 及以上版本。App 免费下载，Pro 为一次性买断，无订阅。\n官网：https://mellowbit.studio/peeka/\nApp Store：https://apps.apple.com/app/id6813012289\n送 20 个 Pro 兑换码\n给大家准备了 20 份 Peeka Pro 的兑换码，先到先得\n如果大家有什么希望添加支持的格式，欢迎在评论区告诉我。\n谢谢大家！",
-    "link": "https://www.v2ex.com/t/1266921#reply21",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T04:33:30.000Z"
-  },
-  {
-    "title": "[职场话题] 聊聊 以 RAG 为代表的 企业知识库 Knowledge 内部烂尾的情况",
-    "summary": "你们企业内部有遇到这样的问题嘛？ 知识库上线几乎没人在用，或者知识库总是回答不准确率还有很多幻觉，告诉我真实情况，我做过一些大型企业知识库项目，可以提供一些技术帮助和未来建议",
-    "link": "https://www.v2ex.com/t/1266920#reply5",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T04:30:35.000Z"
-  },
-  {
-    "title": "[Google] google 黑五被退款的 钱到账了嘛",
-    "summary": "万事达信用卡支付的 还没到账\n昨天下午来的退款邮件  号上会员直接了",
-    "link": "https://www.v2ex.com/t/1266919#reply5",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T04:30:11.000Z"
-  },
-  {
-    "title": "[推广] 最近在做一款返利机器人，想请 V 友们试试（评论抽月卡、年卡）",
-    "summary": "这是我最近在做的一个小项目，叫 出击返利机器人。\n底层采用现成的 OEM 系统，主要给做淘客、运营购物群或者想发展副业的朋友使用。\n简单介绍一下功能：\n自动查券，发送商品链接或淘口令即可查询优惠。\n自动转链，生成自己的联盟推广链接。\n订单跟踪，自动同步订单及结算状态。\n返利管理，按照设置的规则计算用户返利。\n希望能帮大家省下一些重复劳动的时间。\n如果有做过淘客的 V 友，也欢迎分享一下实际使用中的需求。\n官网：https://chuji.app\n🎁 给 V 友们送点福利\n年卡 × 1\n月卡 × 10\n参与方式很简单，评论区随便聊两句即可，无需注册、关注或转发。\n发帖 72 小时后开奖\n每个 ID 仅限一次，以首次回复为准\n随机抽取 11 位 V 友，第一位送年卡，其余十位送月卡\n全程录屏，使用 Random.org 随机生成楼层号，遇到自己、重复用户或无效楼层就重新抽取。开奖结果在本帖追加公布\n如果有想学习使用的，也可以加官网客服微信，我教大家配置使用，搭建返利机器人。\n哪怕暂时用不上，愿意花几分钟体验看看，提两句建议，我也很感谢。祝大家好运，也感谢各位的支持！",
-    "link": "https://www.v2ex.com/t/1266918#reply1",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T04:29:15.000Z"
-  },
-  {
-    "title": "[分享创造] 我用自己做的 AI + Rime 输入法写了 34.4 万字，把 macOS / Windows / Android 三端正式版全发了",
-    "summary": "V 友们好，之前在站里发过 Android 早期版本，今天来交个大作业：灵言 TypeFree v4.1.0（macOS / Windows / Android 三端正式版） 这两天刚挂上官网。\n过去一个多月我全职拿它当主力输入法，在手机和电脑上实打实敲了 34.4 万字。把真正顺手、能省步骤的几个点列一下：\n说话可以随时改口（耳语模式）\n物理零回车，绝不替你误发消息）。\n底层是原生 Rime + 15ms Fail-Open，不牺牲打字手感\nmacOS 是原生 InputMethodKit + SwiftUI 状态栏伴侣（已过 Apple Notary 公证）；\nWindows 是 64/32 位双架构 C++17 TSF + Fluent 2 非激活候选窗；\n本地 UDS 击键硬超时 15ms，超时直接 Fail-Open 放行物理键，不吞字不卡宿主；终端环境里禁用 Ctrl+C 读选区防误杀前台进程；\n全拼/双拼/86 五笔/虎码/自挂 Rime 方案三端一致。\n斜杠直通车工作流\n/hy 展开带日期时间的会议模板并把光标落到指定位置；敲 /gh 用剪贴板内容直搜 GitHub；也支持同一个自定义短码配模板、URL 或按键宏（比如把当前行转 - [ ]  待办）。\n手机和电脑局域网直连（无中转服务器）\nCmd/Ctrl+V、手机拍图 OCR 直投电脑光标。\n模型自选 + 无密码离线证书\n纯离线：开源本地语音（SenseVoiceSmall 等）+ 端侧微调 Qwen 0.8B 净写（Pro 可下 2B/4B）；\nBYOK：填你自己的 DeepSeek / Gemini / 百炼 / OpenAI 兼容 Key，v4.1.0 会自动探测可用模型分别匹配听写、润色与对话；\n无账号密码：买断发 TFPRO1. ECDSA P-256 离线签名证书；新增可选的「邮箱 + 6 位验证码」免密跨端换证，不想留记录可一键删除。\n透明交代几个边界\nOpen-Core 架构：Android 开源版与 :core-oss 内核按 GPL-3.0 开源在 GitHub（dengxuezhao/TypeFree）；桌面端与跨端/同步/工坊等 Pro 能力为商业闭源。\n系统支持：目前是 macOS 14+ (Apple Silicon)、Windows 10/11 (x64，无 EV 证书首次装需点 SmartScreen 仍要运行，官网附 SHA-256)、Android 8.0+ (arm64)。iOS 在收尾还没上架。\n免费与买断：基础 Rime 打字、离线听写、Qwen 0.8B 润色、BYOK 云端语音与问 AI 永久免费；新装送 14 天跨端互联与本机 Pro 试用（WebDAV 加密云同步为买断专享）。Pro 是一次买断无订阅，国内早鸟价 ¥29（1 台）/ ¥68（3 台）/ ¥108（5 台） 截至 2027-01-01 24:00，1 月 2 日起调为 ¥48 / ¥98 / ¥148。\n\n官网（含 35 秒桌面实录、4 分钟发布片和三端直链）：\nhttps://typefree.xuezhao.space/?src=v2ex&campaign=v41_launch\n开源仓：\nhttps://github.com/dengxuezhao/TypeFree\n欢迎大家拿自己的 Rime 方案和桌面日常来挑刺，有问题直接回帖就行，我在线修。",
-    "link": "https://www.v2ex.com/t/1266917#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T04:27:41.000Z"
-  },
-  {
-    "title": "WLBR is born: help us fund GIMP",
-    "summary": "Comments",
-    "link": "https://www.gimp.org/news/2026/12/22/gimp-non-profit-birth-donation-drive/",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Wed, 23 Dec 2026 04:20:28 +0000"
-  },
-  {
-    "title": "The Aurora Beta is here",
-    "summary": "Comments",
-    "link": "https://aurorasilicon.org/blog/aurora-beta/",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Wed, 23 Dec 2026 04:20:27 +0000"
-  },
-  {
-    "title": "[程序员] 协会喊话：别再抱幻想！美 MATCH 法案落地，国产芯片能否突破？",
-    "summary": "中国半导体行业协会发声明，呼吁同仁不要再抱任何幻想，外部挑战越大越要坚定信心、团结协同；美国出台《出口管制现代化法案》（Export Controls Modernization Act）施压，MATCH法案。\n我们的算力相差太多了。\n结合当前设备、制程与生态现状，国产半导体能不能突破限制、真正的自主可控？",
-    "link": "https://www.v2ex.com/t/1266916#reply15",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T04:15:43.000Z"
-  },
-  {
-    "title": "[问与答] 灵感枯竭，到处都是红海，创业赛道就像不可再生资源一样越来越少",
-    "summary": "作为程序员，想做纯数字化产品 自媒体 知识付费创业\n一堆人都在卷，所有人都搞 title 博取眼球，  破产 欠债几百万 失业 大厂 高学历，然后开始讲故事，高认知直播陪伴输出情绪价值\n完全看不见希望，但又不甘于现状一直打工，打一辈子工，梦一辈子想",
-    "link": "https://www.v2ex.com/t/1266915#reply1",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T04:15:29.000Z"
-  },
-  {
-    "title": "[iOS] 升级到 iOS 27.3 截图之后默认弹出可以关掉",
-    "summary": "升级之后默认打开，很烦。\n设置—通用—屏幕捕捉—全屏预览（关掉即可)",
-    "link": "https://www.v2ex.com/t/1266914#reply2",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T04:13:35.000Z"
-  },
-  {
-    "title": "[分享创造] 开源一个纯 Python 零依赖的后区块链协议 AetherWeave v3.0：O(1) 全息折叠、768-bit 零知识、4ms 双花毒丸 + AI Agent MCP 微支付",
-    "summary": "折腾了一套从第一性原理重构的分布式信任与状态验证参考协议 AetherWeave & Aetheron (ATN) v3.0（纯 Python 标准库零外部依赖，MIT 开源，0% 预挖，无管理员后门），刚把新加坡公网 3 节点主网和实网浏览器跑起来了，分享出来欢迎各位大佬审计和挑刺！\n核心思路与已实测落地的特性\n抛弃全局线性单链：互不相干的对象沿各自因果光锥无锁并行，跨对象交互走局部原子纠缠；热点对象支持 K 分片可交换 CRDT 金库。\nO(1) 全息状态折叠：递归折叠任意深度历史为恒定 ~825 字节证明（实测 200 笔交易体积比传统线性链小 113.39×），新节点零历史即可自证。\n4ms 双花“数学毒丸”：零挖矿、零质押，同版本双花自动合成自证毒丸，4.03ms 全网节点永久熔断拉黑。\n无状态抗量子 + 768-bit 零知识隐私：支持无状态哈希签名（无限次签名、支持多设备备份恢复）+ Pedersen 同态承诺与范围证明；另附纯哈希抗量子承诺与 3 层无质押反女巫盾（VDF + 观察期 + /24 子网多样性）。\n面向 AI Agent 的原生 MCP Server：已通过 Glama.ai 官方容器自省认证（5/5 工具通过），内置每日 20 笔零手续费免费微支付配额，还附带了 Rust/WASM 核心引擎雏形。\n在线体验与实网验收（3 秒可本地复现）\nGitHub 开源仓库（17/17 单元与真实多进程 TCP 测试）：https://github.com/pq-mesh/aetherweave\n在线交互门户 & 双屏对比模拟器：https://pq-mesh.github.io/aetherweave/\n新加坡公网实网浏览器 & 公开 768-bit 零知识水龙头：http://43.156.0.138:18888 （可以直接点按钮在新加坡 3 节点 SQLite WAL 持久化集群上发一笔真实零知识交易）\nGlama 官方认证 MCP 主页：https://glama.ai/mcp/servers/pq-mesh/aetherweave\n公开密码学挑刺挑战\n不画大饼，直接看代码：欢迎密码学和分布式系统大佬尝试在多进程 TCP 网格里绕过 EquivocationPoisonPill 双花，或伪造一笔通过校验的 768-bit 零知识增发证明。任何 Issue / PR / 架构批评都非常欢迎！",
-    "link": "https://www.v2ex.com/t/1266913#reply1",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T04:11:17.000Z"
-  },
-  {
-    "title": "Can decoding dog DNA explain how genes influence personality?",
-    "summary": "Comments",
-    "link": "https://news.arizona.edu/news/can-decoding-doggie-dna-explain-how-genes-influence-personality",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Wed, 23 Dec 2026 04:04:57 +0000"
-  },
-  {
-    "title": "[酷工作] 申请删除本人发布的招聘主题",
-    "summary": "管理员您好：\n本人此前发布的招聘主题目前已完成招聘，岗位不再开放，现申请删除该主题。\n原帖链接：https://edge.v2ex.com/t/1231065\n该主题由本人发布，烦请管理员协助删除。\n感谢！",
-    "link": "https://www.v2ex.com/t/1266911#reply2",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T04:04:13.000Z"
   },
   {
     "title": "对话上海海思：从服务大客户到走进开发者｜C位面对面",
@@ -384,28 +904,12 @@
     "pubDate": "Wed, 23 Dec 2026 11:58:10 +0800"
   },
   {
-    "title": "[分享发现] 强烈推荐腾讯的 chatterfly，typeless 完美平替",
-    "summary": "昨天使用了一下 Chatterfly，没想到用得很方便，全平台都能用，真的很爽！",
-    "link": "https://www.v2ex.com/t/1266910#reply4",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:57:14.000Z"
-  },
-  {
     "title": "qData 数据中台专业版 v3.0.3 发布：重构数据清洗体系，支持40+种内置规则，升级多源数据离线与实时接入能力",
     "summary": "qData 数据中台专业版 v3.0.3 正式发布。 本次升级重点围绕数据清洗与数据集成展开，提供45种内置清洗规则，支持数据同步与清洗一体化处理；同时扩展 FTP、Kafka、ClickHouse 数据集成能力，并优化工作流、消息通知、系统安全及部署环境。 01 数据清洗能力全面升级，45种规则覆盖八大场景 本次 v3.0.3 全面重构数据清洗规...",
     "link": "https://www.oschina.net/news/504483",
     "source": "OSCHINA",
     "category": "opensource",
     "pubDate": "Wed, 23 Dec 2026 11:55:54 +0800"
-  },
-  {
-    "title": "[开源软件] 我用 Go 写了一个开源 CDN 缓存引擎",
-    "summary": "大家好，分享一个自己做的开源 CDN 缓存组件 Tavern。\n平时接触 CDN/PCDN、边缘缓存和流量调度比较多，一直想做一个专注于 HTTP 缓存的组件，把缓存存储、分片读取、回源控制和日常运维这些能力集成在一起，于是有了 Tavern。\nTavern 是一个使用 Go 编写的 HTTP Reverse Cache Proxy，可以部署在网关或负载均衡之后，作为 CDN 边缘缓存节点或者源站的缓存保护层。\n它的定位比较明确，只负责 HTTP 内容缓存和分发，还需要搭配 Nginx/OpenResty 等作为网关才能服务\n目前主要实现了这些功能：\nRange / Slice 缓存：支持分片缓存、断点续传和 Multi-Range 请求，适合视频、大文件下载等场景。\n请求合并（Collapsed Forwarding）：合并并发的缓存未命中请求，避免热点资源同时触发大量重复回源。\n缓存管理：支持 Vary、提前刷新、URL / 目录 PURGE，以及 LRU 淘汰。\n多盘存储：支持多个磁盘和内存存储桶，可按一致性哈希等策略分配缓存对象。\n运维与观测：内置 Prometheus Metrics、PProf、结构化访问日志，并支持二进制热升级。\n为什么又写了一个缓存代理？\nNGINX、Varnish、Squid、ATS 都有非常成熟的缓存能力。\nTavern 并不是为了替代它们，而是想尝试用 Go 实现一个相对独立、便于扩展的专用缓存引擎。比如针对具体的业务场景(PCDN/小盒子等性能受限设备)，调整缓存策略、存储实现或者回源逻辑，而不必直接修改其他代理的核心代码。\n整个请求处理流程基于 Go 的 http.RoundTripper 组织，中间件、存储层和上游请求相对独立，方便针对不同场景扩展。\n最近刚发布了 v1.3.0，增加了 tbench 压测工具，ttop 也增加了磁盘用量、磁盘 I/O 和热点 URL 的可视化展示。\n项目地址\nGitHub：https://github.com/omalloc/tavern\n项目官网：https://tavern.omalloc.com/\nCDN Dashboard DEMO：https://edgeward.omalloc.com/\n项目会持续迭代。如果有在做 CDN、自建缓存节点、大文件分发，或者对 HTTP 缓存实现感兴趣的朋友，欢迎来玩玩",
-    "link": "https://www.v2ex.com/t/1266909#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:54:36.000Z"
   },
   {
     "title": "分布式数据库的时间从哪来：一次跨机房写入的延迟拆解 - 底层玩家老张",
@@ -416,30 +920,6 @@
     "pubDate": "2026-12-23T03:50:00.000Z"
   },
   {
-    "title": "[Claude] 家宽 ip 找回",
-    "summary": "昨天晚上 11 点突然收到 webshare 邮件通知 之前废掉的 ip 又恢复了 跟客服在工单里扯皮半天 终于给我改回去了 巴适",
-    "link": "https://www.v2ex.com/t/1266908#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:49:43.000Z"
-  },
-  {
-    "title": "[WORLD] 船厂功能建议 - 在船厂慎用 [以 XX 卖给伊文] 功能",
-    "summary": "以 15 铜币卖给伊文：我以为是把背包里面选中的东西卖给船厂，没想到是把我未建成的船贱卖给船厂老板，亏大了。盼改进一下这个 wording 为 [把船以 XX 卖给] 或者是增加一个 cursor 选中物品的逻辑，不然我以为是卖我背包中选中的东西\n超量给料没有提示，也不知道物品去哪里了",
-    "link": "https://www.v2ex.com/t/1266907#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:49:31.000Z"
-  },
-  {
-    "title": "[创业组队] 尝试中的副业，欢迎大家来交流",
-    "summary": "现在网上副业有很多各种各样的，收学费坑人的有很多，投资割韭菜的也有很多，违法违规的也有很多。有的需要投资，有的需要技术，要么就是需要大量的时间，总感觉找不到一个合适自己的。\nhttps://tg.bd.cn/#/pages/login/register?invite_code=7379725&qd=self_fans_ios\n感兴趣的可以加 V 1066494108 来交流",
-    "link": "https://www.v2ex.com/t/1266906#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:48:55.000Z"
-  },
-  {
     "title": "20261222_DAY22_01_Docker从零入门_镜像,容器与命令行实战从Android Zygote理解镜像复用 - lph_SRE进阶",
     "summary": "【摘要】Docker 从零入门（一）：镜像、容器与命令行实战——从 Android Zygote 理解镜像复用 前言 虽然平时能够使用部分 Docker 命令，但对镜像、容器以及 Docker 的运行机制理解得还不够系统。 因此，准备从基础开始整理 Docker 学习系列，一边实操，一边记录，方便后续复习。 阅读全文",
     "link": "https://www.cnblogs.com/SRE-0316-lph/p/24055147",
@@ -448,108 +928,12 @@
     "pubDate": "2026-12-23T03:48:00.000Z"
   },
   {
-    "title": "[酷工作] 招聘：\r\n资深 C++ 交易系统专家/架构师（Web3，远程办公）",
-    "summary": "Position：资深 C++ 交易系统专家/架构师（Web3）\n职位概述：\n岗位职责：\n任职要求：\n加分项：\n请携带简历咨询，谢谢；\nTG：@jtx_2023\nE: justinxu@futuretalent.com.cn",
-    "link": "https://www.v2ex.com/t/1266903#reply1",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:38:00.000Z"
-  },
-  {
-    "title": "[Claude] Claude 用不完了",
-    "summary": "2 倍用量 + 25 号凌晨 reset + 周六自然 reset\n昨天蹬了 8 个小时才到周用量 30%，已经把我累晕了\n一想到还有 4 天这样的日子要过，一瞬间就没有动力了",
-    "link": "https://www.v2ex.com/t/1266902#reply13",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:37:32.000Z"
-  },
-  {
     "title": "keycloak~AuthenticationSession堆内存增长与清理机制 - 张占岭",
     "summary": "【摘要】AuthenticationSession 堆内存增长与清理机制 本文说明 kc 等业务在监控 /auth-session-count 时出现的「计数持续上升、Old Gen 跟涨」现象的原因，以及通过 Keycloak 源码修补 + SPI 监控增强 后的行为与验证方式。适用于 Keycloak  阅读全文",
     "link": "https://www.cnblogs.com/lori/p/24055016",
     "source": "博客园",
     "category": "news",
     "pubDate": "2026-12-23T03:37:00.000Z"
-  },
-  {
-    "title": "[问与答] openAI API 的 V 友们的用途是什么",
-    "summary": "上次的额度没用，感觉好亏。最近看到朋友圈有人收这个，想问问收去干嘛，会去破限嘛，我害怕影响账号。V 友们有无懂的解答一下。",
-    "link": "https://www.v2ex.com/t/1266901#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:35:45.000Z"
-  },
-  {
-    "title": "[分享创造] AgyProxy 使用一周技术复盘：整理了 Win/Mac/ Linux 端 Antigravity 局部代理最常见的 5 个坑",
-    "summary": "上周把给 Antigravity（桌面端 + agy CLI）做局部代理的免费小工具 AgyProxy v2.0.0 发出来后，这一周在 macOS、Windows 11（含 WSL2）和 Linux 环境下持续实测，发现大部分「代理配不通」其实不是节点本身挂了，而是卡在 Electron 回环被劫持、Windows 保留端口段冲突、Chromium 单实例复用吞参数这类底层细节上。\n这篇不做功能宣讲，直接按踩坑频率把跨三端最容易翻车的 5 个技术坑、根因、手动排查命令和工具里的具体修法复盘出来，就算自己写 wrapper 脚本也能直接避坑。\n1. 只配了 NO_PROXY，Electron 桌面端依然黑屏或登录回调转圈\n踩坑现象：给桌面端加上 --proxy-server 和 NO_PROXY=localhost,127.0.0.1 后，窗口打开直接黑屏，或者 OAuth 回调到本机端口后一直转圈超时。\n根因：Antigravity 桌面端基于 Electron（Chromium），进程内部有大量发往 127.0.0.1、localhost、::1 和 *.localhost 的本地 IPC 与语言服务请求。Chromium 并不完全按逗号分隔的 NO_PROXY 走，它认的是分号分隔的 --proxy-bypass-list；同时底层部分子进程对大小写 no_proxy / NO_PROXY 行为还不一致。只要有一条回环请求漏进了远端代理，远端连它自己的 127.0.0.1 直接拒绝，界面就会卡死。\n修法：必须做两层隔离。启动层同时注入逗号分隔的 NO_PROXY=localhost,127.0.0.1,::1,127.0.0.0/8,*.local（大小写齐配）与 Chromium 参数 --proxy-bypass-list=\"localhost;127.0.0.1;[::1];127.0.0.0/8;*.local\"；转发器层再加硬兜底——不管是 HTTP CONNECT 还是 SOCKS5 握手，只要目标 host 命中 localhost、*.localhost 或 ip.IsLoopback()，强制直接本地 TCP dial，绝不转给上游。\n2. Windows 启用 Hyper-V / WSL2 后高位端口绑定失败，以及 WSL2 回环隔离\n踩坑现象：本地转发器默认监听 127.0.0.1:45176，在某些装了 WSL2 或 Docker Desktop 的 Windows 11 机器上启动直接报错（WSAEACCES / access permissions），但 netstat 又查不到任何进程占着这个端口；另外在默认 NAT 模式的 WSL2 里跑 agy CLI，连宿主机的 127.0.0.1 会直接连接被拒。\n根因：Windows 开启 Hyper-V / WSL2 / WinNAT 后，系统会随机划出多段 TCP 排除保留端口段，用 netsh interface ipv4 show excludedportrange protocol=tcp 就能看到，刚好撞上默认端口就会静默启动失败。\n修法：\n工具启动前会先实测 net.Listen(\"tcp\", addr)，如果 45176 落进保留段或被占用，自动顺延探测 18176 / 28176 / 38176 / 17890 / 27890，极端情况退到 127.0.0.1:0 让内核分配（同时硬锁只允许绑回环地址，防止无鉴权本地端口暴露到局域网）。\nWSL2 用户有两个干脆解法：要么在 Windows 用户目录 .wslconfig 开启 networkingMode=mirrored 让回环互通；要么直接在 WSL2 内运行 agy-proxy-linux-amd64 原生接管，省掉跨虚拟网卡放行防火墙的麻烦。\n3. 两跳前置中转的端口探测死循环与 HTTP CONNECT 缓冲粘包\n踩坑现象：国内宽带直连海外静态出口经常丢包或连不上，需要走「本地 Mixed 转发器 -> 本机已有前置代理（如 Clash 7897/7890、v2rayN 10808/10809、Surge 6152） -> 远端 SOCKS5/HTTP 上游」两跳链路。实测中踩过两个隐蔽问题：一是误选自身端口形成回环死循环；二是通过前置 HTTP CONNECT 隧道连远端时偶发 TLS 握手卡住或直接 EOF。\n根因：\n端口探测如果没排除本地转发器自身监听地址，刚好端口重叠就会自己调自己。\nHTTP CONNECT 握手读取 200 Connection Established 时如果用了 bufio.Reader，底层可能已经把远端紧接着发来的字节预读进了缓冲区，直接把裸 net.Conn 交回给下一跳就会丢字节。\n修法：\n本地端口扫描改为 180ms 超时并发 TCP 探测（覆盖 7897 / 7890 / 10809 / 10808 / 7891 / 1087 / 1080 / 20171 / 6152），严格过滤自身 listenAddr。\n本地转发器做单端口 Mixed 协议识别：br.Peek(1) 见 0x05 走 SOCKS5，其余走 HTTP/HTTPS CONNECT，让 HTTP_PROXY/HTTPS_PROXY 与 ALL_PROXY=socks5h:// 复用同一个无账密回环端口，顺手避开 Chromium 传入带认证代理地址时反复弹鉴权框的问题。\nHTTP CONNECT 握手完成后检查 br.Buffered() > 0，有预读字节时用一层 bufferedConn 先排空再透传。\n4. 旧窗口没关干净，Chromium 单实例锁静默吞掉代理参数\n踩坑现象：Antigravity 已经在后台开着时，重新从带代理的快捷方式或命令启动，窗口确实弹出来了，但一测出口还是旧网络。\n根因：Electron / Chromium 默认开启单实例复用，新拉起的进程发现已有主进程存活后，会把窗口焦点转交给旧进程并立刻退出，新传入的 --proxy-server 和进程级代理环境变量全被静默忽略。\n修法：拉起桌面端前先做进程判活（macOS/Linux 用 pgrep -f，Windows 用 tasklist）。检测到旧实例在跑时，必须先完整关闭（macOS 先 osascript 优雅退出超时再 pkill，Windows 用 taskkill /IM Antigravity.exe /F /T 清理进程树）再重新拉起，CLI 下可直接跑 agy-proxy gui --restart。\n5. 三端 CLI 无感接管与后台保活的平台差异\n为了不改系统全局代理、也不污染普通终端的环境变量，AgyProxy 用的是多合一二进制（Multi-call binary）方案：把 agy shim 放进用户 PATH 顶部（Windows 在 %LOCALAPPDATA%\\agy-proxy\\bin，macOS/Linux 在 ~/.agy-proxy/bin），调用 agy 时只给子进程注入代理环境变量再 exec 真实的 agy 二进制。跨平台实际落下来踩了三处细节：\n防 shim 自调用死循环：查找真实 agy 时必须严格跳过自身 shim 目录，并用 os.SameFile 核对 inode/文件句柄，避免递归拉起自己。\nWindows PATH 广播与文件锁：写完 HKCU\\Environment\\Path 后必须调用 SendMessageTimeoutW(HWND_BROADCAST, WM_SETTINGCHANGE, \"Environment\")，否则新开终端读不到；热更新替换可执行文件前要先杀掉后台 serve PID 避免文件占用锁死；开机自启改用隐藏 wscript.exe + .vbs 且进程带 CREATE_NO_WINDOW，防止每次登录闪黑框。\n无头 / 非 systemd 环境兜底：macOS 的 launchctl bootstrap gui/<uid> 在纯 SSH 会话下会失败，Linux（尤其是没开 systemd 的 WSL2）下 systemctl --user 也可能不可用，因此自启注册失败后要自动回落到 Setsid 脱离终端后台运行。\n本周更新与已知限制\n当前版本 v2.0.0：核心代理与上述三端适配已全部收敛进 Go 单核心 + Wails 桌面壳（安装包约 7~8 MB，支持 Win/Mac Apple Silicon & Intel/Linux 64 位，CI 刚修完 Windows 产物名 AgyProxy.exe 与 macOS runner 打包问题）。排障直接执行 agy-proxy doctor 可一次核对本地监听、出口 IP 连通性与 PATH 优先级，日志在 ~/.config/agy-proxy/proxy.log（凭据脱敏、5 MB 轮转）。\n下载地址与说明（免费闭源打包，含 SHA256SUMS.txt，不绑定任何代理服务商）：https://github.com/Domainsun/agy-proxy\n已知不足：暂未购置 Apple / Windows 代码签名证书，macOS 首次打开需要清一次 quarantine（xattr -cr /Applications/AgyProxy.app）；Linux 端弹窗重启目前依赖 zenity（未安装时默认直接重启）。\n如果大家在 WSL2 mirrored 模式、Arch/Wayland、或者其他本地代理两跳组合里还遇到过奇葩问题，欢迎直接回帖反馈，下个版本一起修掉。",
-    "link": "https://www.v2ex.com/t/1266900#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:35:34.000Z"
-  },
-  {
-    "title": "[Polymarket] Polymarket 免费 Chainlink 实时流报 4010 停了，测了下 5m/15m 60s TWAP 延迟方案",
-    "summary": "昨天开始跑 Polymarket 5m / 15m 涨跌盘的朋友，应该都遇到 PolyBolt 的 price.crypto.twap 通道报 4010 断流了吧。\n搜了一圈网上旧教程还在教传 Polymarket 自己的 CLOB API Key，现在已经行不通了，官方把 60s TWAP 结算通道改成了必须自带预言机官方 Key（官方起步 500 刀一个月，对小资金个人脚本不太友好）。\n切到一个全精度原生 Spot + 60s TWAP 实时流（保留原始 obs_ts 秒戳），拿欧洲伦敦机器跟之前官方 PolyBolt 同机对比了 3050 帧左右：\n最低延迟：官方 PolyBolt 698ms vs 现用流 690ms\n中位延迟：官方 1074ms vs 现用流 1017ms\nP95 延迟：官方 1512ms vs 现用流 1508ms\n顺便避个坑：延迟底下那 550~700ms 是多节点共识出块本身的物理耗时，全网谁拉都绕不开，别跟币安 20ms 现货流直接比；跑实盘还是建议机器放欧洲（伦敦/阿姆斯特丹）离撮合近。\n有同样断流想在自己机房测一下延迟和时间戳对齐的，可以点我头像看主页（支持直接领 2 小时单币免费测试 Key 实测）。",
-    "link": "https://www.v2ex.com/t/1266898#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:29:09.000Z"
-  },
-  {
-    "title": "[分享创造] [iOS] 有迹 CuePhoto：AI 给照片打关键词，写进系统相册离线可搜，1 月 1 日前兑换码送 3 个月 Pro",
-    "summary": "有迹（CuePhoto）是一个给照片自动打标的 iOS App：AI 看过照片后，把关键词和一句说明直接写进系统「照片」的元数据（IPTC/XMP）。之后在系统相册里就能按这些词搜到，导出时也跟着照片走。\nAI 打标\n选一批照片或视频，或让自动打标跑完整个图库\n每张生成说明、关键词和分类，一键写入系统相册\n默认在本机识别，照片不上传\n词云\n所有关键词按出现次数排成一片，点一个词就是它的全部照片\n也能按分类浏览；每张照片的说明和关键词都能改\n智能清理\n找出疑似无用截图、模糊和低质量照片、占空间的大视频\n每一条都写明被标记的原因；不会自动删，确认后才进「最近删除」\n\n\n\n隐私\n模型下载到 iPhone 上跑（Qwen3-VL-2B，约 1.8 GB，可切换 hf-mirror 镜像），照片始终留在设备上。不需要账号，没有服务器。想用自己的云端模型可以填 API Key，默认关闭。\n价格\n前 50 张写入免费。之后年付 $3.99/年（自动续期）或永久买断 $9.99。没有按周订阅，没有广告。\n上线活动：送 3 个月 Pro\n码：CUEPHOTO3M\n一个通用码，不用抢，1 月 1 日前有效。兑换后免费使用 3 个月 Pro，到期不扣费。只对没订阅过的 Apple ID 有效，每个 Apple ID 一次。\n一键兑换：https://apps.apple.com/redeem?ctx=offercodes&id=6849714029&code=CUEPHOTO3M\n也可以打开 App，点「升级 Pro」→「兑换优惠码」，输入 CUEPHOTO3M（大写）。这个码不能在 App Store 的「兑换充值卡或代码」里手动输入。\n注：当前版本 App 的付费页和设置页会把这个订阅显示成「自动续期」，这是显示上的问题，到期不会扣费，下个版本修正。\n链接\n官网：https://cuephoto.terryso.dev/\nApp Store：https://apps.apple.com/app/cuephoto-ai-photo-tags/id6849714029\n需要 iOS 27 或更高版本。暂未上架中国大陆区，需要非大陆的 Apple ID。\n利益相关：我是开发者。有问题或想要的功能直接回帖。",
-    "link": "https://www.v2ex.com/t/1266896#reply4",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:24:07.000Z"
-  },
-  {
-    "title": "[问与答] 马上 2027 了，求推荐性价比高的蛋白粉，主要为了增肌",
-    "summary": "40+，很瘦，175,60kg。\n一周锻炼三四次吧，一般先跑一小时左右，然后撸铁一小时左右。\n求推荐性价比高的蛋白粉。",
-    "link": "https://www.v2ex.com/t/1266895#reply14",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:23:24.000Z"
-  },
-  {
-    "title": "[推广] 做了个 AI 模型发布日历表，分享给大家",
-    "summary": "Follow Models 把各家 AI 模型的发布时间放在一张日历上。可以搜模型或厂商，按地区、模型类型和权重是否开放来筛选。日历能按天、周、月看，也可以切到时间轴。\n\n最新发布 可以看今天、昨天、近 7 天或近 30 天出了哪些模型，也可以只看开放权重的。版本更新和调价记录也单独列了出来。\n点开模型能查 API 模型 ID、上下文长度、最大输出和官方报价，也能看支不支持工具调用、结构化输出。\n\n研发方 页面统计了各家每个月发了多少款模型、一般在周几发。点进模型系列可以查历代版本的发布日期、间隔和原始公告。\n\n发布预测 根据最近几次的发布间隔，估算部分系列下一版大概什么时候出。日期仅供参考。下面还列了之前的预测和实际发布日期，能看到差了几天。\n\nCodex 额度重置 页面每 30 分钟查一次 Tibo 的公开消息。可以按自己的时区查看下次额外重置的预告时间，也能查到之前的重置记录和原帖。",
-    "link": "https://www.v2ex.com/t/1266894#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:21:29.000Z"
-  },
-  {
-    "title": "[问与答] gpt pro200 和 google ai ultra 20x 同 200 刀价位哪个更值 主要用来开发+原型设计",
-    "summary": "另外这两家正常充值使用会不会出现封号/受梯子纯净度影响等问题",
-    "link": "https://www.v2ex.com/t/1266893#reply3",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:16:56.000Z"
-  },
-  {
-    "title": "[问与答] 想配置一个随身 wifi + 网络电视(带电视架可移动型的)",
-    "summary": "目前看下来，随身 wifi 会选择 中兴 F50pro\n但是电视种类繁多，不知道选啥，希望可以送货上门+安装（皖南农村地区距离市区 15km 左右）\n不知各位，有没有什么选择\n一般就过年回家，但是家里需要有一个电视，之前的扔了，故想换一个",
-    "link": "https://www.v2ex.com/t/1266892#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:16:43.000Z"
-  },
-  {
-    "title": "[问与答] # 后端｜云原生｜ Python 远程开发，承接定制开发、运维与平台搭建",
-    "summary": "大家好，我是一名后端开发，拥有多年企业级项目经验，长期做 Linux 运维、云平台、容器、Python 后端开发，可远程合作。\n技术栈\n运维 & 云：Windows Server、Linux、Ansible、OpenStack、Kubernetes、Docker、Harbor、Prometheus、Helm\n后端开发：Python、Django、Flask，熟悉 MQTT、RabbitMQ、Redis、MySQL、MinIO、Funboost\n业务方向：直播后端、GPU 算力租赁平台、图像缺陷检测系统、消息推送、TTS 音频存储、对象存储等\n做过的代表性项目\n直播后端系统：支撑 200+ 场次 / 日直播，实现弹幕抓取、大模型自动回复、私信自动应答、直播间语音 TTS 推送，使用 WebSocket + MQTT 做实时消息链路。\nGPU 租赁平台：基于 Django + K8s，管理 50 张 GPU 卡，提供实验环境创建、训练任务调度、资源生命周期管理。\n缺陷检测系统：Flask 后端，摄像头采集图像，对接 AI 模型做缺陷识别，结果回传前端展示，支持多类缺陷识别。\n云主机弹性伸缩、OpenStack 调研部署、高可用方案、自动化运维脚本编写。\n可以承接\n后端接口、业务系统从零开发、二次开发、重构\nK8s 集群部署、调优、故障排查、服务编排\n直播、消息推送、AI 应用后端开发\n服务器运维、迁移、自动化脚本、部署交付\n需求评估、方案设计、技术咨询\n合作方式\n远程沟通，支持需求评估后报价；按阶段交付，定金开工，交付验收后收尾。所有项目约定交付范围、工期、变更规则，复杂项目可签简易协议。\n只接合规项目，爬虫、破解、风控绕过类需求不接。\nGitHub：https://github.com/Farice4\nchenyb417@163.com",
-    "link": "https://www.v2ex.com/t/1266891#reply0",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:14:59.000Z"
-  },
-  {
-    "title": "[问与答] 再一次被学历卡了",
-    "summary": "一面线上都聊得很好，这家工资也给的 3 到 4w 然后 14 薪，然后到了发现公司确实很大肉眼可见的很可以，然后就是先填登记表，我简历写的吉林大学四年本科，实际是自考，填写的时候我如实勾选了自考，然后 hr 看了后说和简历不一样，写在脸上的无奈说可能不太行我就知道了寒暄下准备走，她说等下她又去办公室了找人聊了下，等了会出来了意料之中就是不行，她也说确实进人比较严，然后态度很友好的把我送到电梯最后也说不好意思，然后就走了，接下来估计又是不知道多久的面试沉寂状态，还能怎么样，继续慢慢找吧，过去这么多年，因为学历非统招已经错过了很多好工作和高薪工作了，前面都过了，最后 hr 面问学历不是统招直接就不行了，已经习惯了无感了，又想念大连的机会了毕竟坦诚和 hr 都聊了也说没问题",
-    "link": "https://www.v2ex.com/t/1266890#reply27",
-    "source": "V2EX",
-    "category": "news",
-    "pubDate": "2026-12-23T03:13:07.000Z"
   },
   {
     "title": "AI 编程工具 OpenCode 扔掉 Electron，启动速度最多快 100 倍",
@@ -574,14 +958,6 @@
     "source": "InfoQ 中文",
     "category": "news",
     "pubDate": "2026-12-23T03:00:00.000Z"
-  },
-  {
-    "title": "The bitter lesson is still upon us",
-    "summary": "Comments",
-    "link": "https://plicara.ai/essays/bitter-lesson-still-upon-us/",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Wed, 23 Dec 2026 02:59:09 +0000"
   },
   {
     "title": "用于优化芯片的 Agent 团队，突然开始办起集体婚礼",
@@ -616,14 +992,6 @@
     "pubDate": "Wed, 23 Dec 2026 10:38:48 +0800"
   },
   {
-    "title": "100note 百记：Mac 上的免费开源 Markdown 笔记",
-    "summary": "用 Markdown 记笔记久了，文件夹里很容易出现一排这样的名字：01-项目说明.md、02-环境搭建.md、03-常见问题.md。 编号是为了方便大家按顺序读。可一旦想在前两篇中间补一份《权限申请》，就得做个选择：把后面的文件挨个改名，还是给新文件起个略显尴尬的 01.5？ 如果只是想换一下阅读顺序，能不能直接拖动笔记，让文件...",
-    "link": "https://www.oschina.net/news/504478",
-    "source": "OSCHINA",
-    "category": "opensource",
-    "pubDate": "Wed, 23 Dec 2026 10:36:56 +0800"
-  },
-  {
     "title": "🔥 Jync v2.8.0 · 同实例直写、并行增量与运行时调优",
     "summary": "本版概要 本版扩展同实例全量直写与并行增量快路径，新增 ETL 批次并行与重试、运行时性能参数、GaussDB pgoutput CDC、ETL 工作流设置变量节点及性能回归工具，全量+增量传输性能大幅度提升，且稳定，建议所有2.7.x版本用户升级。 新增 同实例服务端直写：支持 PostgreSQL/Kingbase/openGauss/GaussDB/MySQL/MariaDB/Or...",
     "link": "https://www.oschina.net/news/504475",
@@ -632,76 +1000,12 @@
     "pubDate": "Wed, 23 Dec 2026 10:31:17 +0800"
   },
   {
-    "title": "Redis进阶学习（六）—— 缓存 Cache - _梦影",
-    "summary": "【摘要】本文围绕 Redis 缓存展开，先介绍缓存的基本概念与命中/未命中机制，说明用 Redis 缓解关系型数据库性能瓶颈的思路；接着讲解缓存更新策略，包括定期更新、容量上限与 FIFO、LRU、LFU、Random 等淘汰策略，并列举 Redis 自带的淘汰策略；最后重点梳理缓存预热、缓存穿透、缓存雪崩... 阅读全文",
-    "link": "https://www.cnblogs.com/mengyingblog/p/24049794",
-    "source": "博客园",
-    "category": "news",
-    "pubDate": "2026-12-23T02:29:00.000Z"
-  },
-  {
-    "title": "后端到底要学多少东西？ - codigger",
-    "summary": "【摘要】有人问我后端到底要学多少东西？ 说实话，要学很多，有时候真的会冒出念头：要不转行算了。 打开招聘软件随便刷，Java、Go、MySQL、Redis、Kafka、Docker、K8s、微服务、分布式、高并发…… 一堆名词密密麻麻砸过来。很多新手直接就怂了。 不过先别急着自我劝退。我当初也以为上岗之前， 阅读全文",
-    "link": "https://www.cnblogs.com/codigger/p/24053736",
-    "source": "博客园",
-    "category": "news",
-    "pubDate": "2026-12-23T02:24:00.000Z"
-  },
-  {
-    "title": "MQTT 订阅体系 | 订阅风暴与路由表膨胀：订阅涨到 101 万，P99 一点没动 - IT规划师",
-    "summary": "【摘要】设备数没变，消息量也没变，messages.publish 与 bytes.received 两条线平得像一条尺子，只有 subscriptions.count 从 6 万爬到 101 万；某个凌晨内存到 90%，重启三小时又爬回去。碰到这种曲线的团队，第一反应几乎都是「消息堆积」，而堆积并不存在。 阅读全文",
-    "link": "https://www.cnblogs.com/hugogoos/p/24003581",
-    "source": "博客园",
-    "category": "news",
-    "pubDate": "2026-12-23T02:18:00.000Z"
-  },
-  {
     "title": ".NET 11 ASP.NET Core：支持联合类型、默认采用 OpenAPI 3.2、Blazor AI 组件",
     "summary": "点击查看原文>",
     "link": "https://www.infoq.cn/article/4zV0UPDTLEG5P1g5dyuQ?utm_source=rss&utm_medium=article",
     "source": "InfoQ 中文",
     "category": "news",
     "pubDate": "2026-12-23T02:00:00.000Z"
-  },
-  {
-    "title": "Clint Eastwood has died",
-    "summary": "Comments",
-    "link": "https://www.nytimes.com/2026/12/22/movies/clint-eastwood-dead.html",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Wed, 23 Dec 2026 01:42:43 +0000"
-  },
-  {
-    "title": "Tiny Hat Linux – the new distro for old computers",
-    "summary": "Comments",
-    "link": "https://github.com/xyproto/tinyhat",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Wed, 23 Dec 2026 01:16:36 +0000"
-  },
-  {
-    "title": "百度地图 ThreejsLayer：用 three.js 在地图上加载 3D 模型（JSAPI 4.0） - map_3d_vis",
-    "summary": "【摘要】用 BMap.ThreejsLayer 接入 three.js（最高 r162），在 onInit 中向 ctx.scene 加模型，referCenter 防止抖动，projectToLayer 换算经纬度。 阅读全文",
-    "link": "https://www.cnblogs.com/map-3d-vis/p/24052614",
-    "source": "博客园",
-    "category": "news",
-    "pubDate": "2026-12-23T01:08:00.000Z"
-  },
-  {
-    "title": "分享一套能直接抄的 Agent 项目评测方案（附实操手册） - 狂师",
-    "summary": "【摘要】上一篇把 RAG 项目从需求分析一路评到基线报告，这一篇轮到AI另一大类应用，Agent。 被测对象同样接着前面的系列，采用：《Dify 实战系列》第 7 讲搭起来的「AI Coding 提效工具生成 Agent」——你说一句自然语言需求，它自己拆解、选技术方案、在沙盒里写代码、跑代码、看报错、改错 阅读全文",
-    "link": "https://www.cnblogs.com/jinjiangongzuoshi/p/24052531",
-    "source": "博客园",
-    "category": "news",
-    "pubDate": "2026-12-23T01:00:00.000Z"
-  },
-  {
-    "title": "AI 智能体开发从零到企业实战（第 07 篇）：大语言模型的训练与推理机制：AI 是如何学会回答问题的？ - 佛祖让我来巡山",
-    "summary": "【摘要】本篇承接第 06 篇的 Transformer 与 Attention，继续沿着大语言模型的内部工作原理向下学习。 前面我们已经知道： Token：模型处理文本的基本单位； Embedding：把 Token 转换成数字向量； Transformer：通过注意力机制理解不同 Token 之间的关系； 阅读全文",
-    "link": "https://www.cnblogs.com/sun-10387834/p/24021851",
-    "source": "博客园",
-    "category": "news",
-    "pubDate": "2026-12-23T00:58:00.000Z"
   },
   {
     "title": "Cloudflare's Responsible AI page stops saying they don't train LLMs on your data",
@@ -720,54 +1024,6 @@
     "pubDate": "Wed, 23 Dec 2026 08:18:43 +0800"
   },
   {
-    "title": "What made Bell Labs special? (2012) [pdf]",
-    "summary": "Comments",
-    "link": "https://sites.stat.columbia.edu/gelman/research/published/bell.pdf",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Wed, 23 Dec 2026 00:16:32 +0000"
-  },
-  {
-    "title": "k8s集群\"幽灵证书\"故障排查复盘 - 一个码农的日常",
-    "summary": "【摘要】周四晚上十一点多发版时K8s 集群里多个Deployment 无法正常创建 Pod。但整个集群目前来说是正常的，已经在跑的服务还没有异常；事件信息里反复出现同一句话： Failed to create new replica set \"comm-users-65df5c8496\": Get \"htt 阅读全文",
-    "link": "https://www.cnblogs.com/zhangs1986/p/23388246",
-    "source": "博客园",
-    "category": "news",
-    "pubDate": "2026-12-23T00:11:00.000Z"
-  },
-  {
-    "title": "A woman who mapped the moon",
-    "summary": "Comments",
-    "link": "https://www.themarginalian.org/2026/12/20/annabel-olson-usgs/",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Wed, 23 Dec 2026 00:08:06 +0000"
-  },
-  {
-    "title": "I love you, William Morris",
-    "summary": "Comments",
-    "link": "https://www.deadlanguagesociety.com/p/i-love-you-william-morris",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Wed, 23 Dec 2026 00:06:52 +0000"
-  },
-  {
-    "title": "VioletOS: Smartphone operating system built on the seL4 microkernel",
-    "summary": "Comments",
-    "link": "https://tellviolet.com/",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Tue, 22 Dec 2026 22:48:24 +0000"
-  },
-  {
-    "title": "Forgejo source repository compromised by disgruntled contributor",
-    "summary": "Comments",
-    "link": "https://social.anoxinon.de/@Codeberg/117831508891479730",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Tue, 22 Dec 2026 22:36:08 +0000"
-  },
-  {
     "title": "Mistral launching new Max-Tier: $1.8k in Vibe usage",
     "summary": "Comments",
     "link": "https://mistral.ai/pricing/",
@@ -776,44 +1032,12 @@
     "pubDate": "Tue, 22 Dec 2026 22:02:33 +0000"
   },
   {
-    "title": "BOOX Picco",
-    "summary": "Comments",
-    "link": "https://shop.boox.com/products/picco",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Tue, 22 Dec 2026 21:37:04 +0000"
-  },
-  {
-    "title": "The Blood programming language",
-    "summary": "Comments",
-    "link": "https://github.com/anomalyco/blood",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Tue, 22 Dec 2026 20:37:35 +0000"
-  },
-  {
-    "title": "OpenRouter Introduces \"Verified ZDR\"",
+    "title": "Verified ZDR",
     "summary": "Comments",
     "link": "https://openrouter.ai/blog/announcements/verified-zdr/",
     "source": "Hacker News",
     "category": "news",
     "pubDate": "Tue, 22 Dec 2026 20:33:31 +0000"
-  },
-  {
-    "title": "Anthropic's Crypto-Notes",
-    "summary": "Comments",
-    "link": "https://github.com/anthropics/crypto-notes",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Tue, 22 Dec 2026 19:56:29 +0000"
-  },
-  {
-    "title": "Google got Gemini back to the frontier",
-    "summary": "Comments",
-    "link": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-post-training-qa-melvin-johnson/",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Tue, 22 Dec 2026 19:47:35 +0000"
   },
   {
     "title": "Starship Caught",
@@ -822,14 +1046,6 @@
     "source": "Hacker News",
     "category": "news",
     "pubDate": "Tue, 22 Dec 2026 19:46:26 +0000"
-  },
-  {
-    "title": ".NET WebAssembly 应用程序没有后端，要怎么接 OAuth2？ - Jeff-Tsai",
-    "summary": "【摘要】从 Polhem MD 网页版要接 Google 云端硬盘的需求出发，整理可行的做法、各家 provider 的支持与实现限制 Polhem MD 是我做的 Markdown 编辑器。它的网页版和桌面版共用同一套 Avalonia 界面，编译成 WebAssembly 后放在静态网站上，没有后端。  阅读全文",
-    "link": "https://www.cnblogs.com/jeff-tsai/p/24051278/polhem-oauth2-wasm",
-    "source": "博客园",
-    "category": "news",
-    "pubDate": "2026-12-22T17:02:00.000Z"
   },
   {
     "title": "Tell HN: Upvote interesting stories on /newest",
@@ -846,7 +1062,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "google/GNM",
@@ -855,7 +1071,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "deepseek-ai/3FS",
@@ -864,7 +1080,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "google/skills",
@@ -873,7 +1089,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "sickn33/agentic-awesome-skills",
@@ -882,7 +1098,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "HKUDS/Vibe-Trading",
@@ -891,7 +1107,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "NVIDIA/garak",
@@ -900,7 +1116,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "google-research/harness2",
@@ -909,7 +1125,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "alibaba/open-code-review",
@@ -918,7 +1134,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "openhackai/OpenHack",
@@ -927,7 +1143,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "MengTo/Skills",
@@ -936,7 +1152,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "1jehuang/jcode",
@@ -945,7 +1161,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "twbs/bootstrap",
@@ -954,7 +1170,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "nextlevelbuilder/ui-ux-pro-max-skill",
@@ -963,7 +1179,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "fastrepl/anarlog",
@@ -972,7 +1188,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "earendil-works/pi",
@@ -981,7 +1197,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "Jakubantalik/transitions.dev",
@@ -990,7 +1206,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "vitejs/vite",
@@ -999,7 +1215,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "Leonxlnx/cinetic",
@@ -1008,7 +1224,7 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
     "title": "hacksider/Deep-Live-Cam",
@@ -1017,47 +1233,23 @@
     "source": "GitHub Trending",
     "category": "opensource",
     "pubDate": "2026-12-22T16:00:00.000Z",
-    "fetchedAt": "2026-12-23T06:14:17.867Z"
+    "fetchedAt": "2026-12-23T14:02:31.623Z"
   },
   {
-    "title": "Mistral Discovery: Frontier AI in the hands of scientists",
+    "title": "Show HN: Random Earth – Spin the globe and zoom in on a random place on Earth",
     "summary": "Comments",
-    "link": "https://mistral.ai/news/mistral-discovery/",
+    "link": "https://random.earth/",
     "source": "Hacker News",
     "category": "news",
-    "pubDate": "Tue, 22 Dec 2026 15:58:09 +0000"
+    "pubDate": "Tue, 22 Dec 2026 15:53:07 +0000"
   },
   {
-    "title": "Ask HN: Best book you read in 2026?",
+    "title": "Show HN: A benchmark for Libc string/memory functions",
     "summary": "Comments",
-    "link": "https://news.ycombinator.com/item?id=51008021",
+    "link": "https://github.com/ClickHouse/libcBench",
     "source": "Hacker News",
     "category": "news",
-    "pubDate": "Tue, 22 Dec 2026 15:24:53 +0000"
-  },
-  {
-    "title": "自己给自己升级：双分区、向量表搬家，和从 Bootloader 跳进 App - Zw-awa",
-    "summary": "【摘要】固件只有一份、跑的就是它自己，那想更新它的那一刻，手里没有任何东西可以执行。旁边那段不改的代码凭什么能把这件事接过去，而写坏了又怎么办？ 阅读全文",
-    "link": "https://www.cnblogs.com/zw-awa/p/24049862",
-    "source": "博客园",
-    "category": "news",
-    "pubDate": "2026-12-22T14:37:00.000Z"
-  },
-  {
-    "title": "基于 STM32F411 的智能手表 - 三元好奶粉",
-    "summary": "【摘要】本项目使用 STM32F411RET6 作为主控芯片,使用 STM32CubeMX 进行外设配置，并生成 HAL 初始化代码，随后通过 Keil MDK 进行工程编译与调试。 1. 硬件环境准备与 STM32 工程搭建 验证核心开发板和 LCD，使用 CubeMX 建立 STM32F411RET6  阅读全文",
-    "link": "https://www.cnblogs.com/syhnf/p/23972075",
-    "source": "博客园",
-    "category": "news",
-    "pubDate": "2026-12-22T13:44:00.000Z"
-  },
-  {
-    "title": "如何使用three.js/WebGL实现3D智慧水务 之 泵组阀门与管段定位 - 魂断蓝桥666",
-    "summary": "【摘要】three.js WebGL 3D 智慧水务第一课：泵组和管段编号、工艺关系、中心线长度中点与世界坐标标记，配泵房总览及管理大屏图。 阅读全文",
-    "link": "https://www.cnblogs.com/yeyunfei/p/23647058/threejs-webgl-3d-water-01",
-    "source": "博客园",
-    "category": "news",
-    "pubDate": "2026-12-22T12:40:00.000Z"
+    "pubDate": "Tue, 22 Dec 2026 14:25:01 +0000"
   },
   {
     "title": "水果票据 FruitInvoice v1.3.0：基于 RapidOCR 与 PySide6 的纯本地离线发票识别与查重台账工具",
@@ -1076,20 +1268,20 @@
     "pubDate": "Tue, 22 Dec 2026 19:40:19 +0800"
   },
   {
-    "title": "看懂 PCA 降维：把三维点云压成一条线 - wang_yb",
-    "summary": "【摘要】三维数据压成二维，再压成一条线，中间丢了什么？PCA 做的事就是换一组方向看数据，把最不重要的方向收掉。 下面用 200 家店铺的曝光量、点击量、成交量走一遍，把标准化、求主成分、三维降到二维、二维降到一维逐个摊开，每一步丢了多少信息，都用实跑出来的数字说话。 1. 降维到底在换什么 PCA 不删列 阅读全文",
-    "link": "https://www.cnblogs.com/wang_yb/p/24049171",
-    "source": "博客园",
-    "category": "news",
-    "pubDate": "2026-12-22T11:15:00.000Z"
-  },
-  {
     "title": "移远开发者专访 | 物联之外，静待花开",
     "summary": "活泼、沉稳，看似两个相斥的词，同时出现在眼前这位孩子身上——她叫沈欣雨，重庆智能工程职业学院大二在读，也是物联网设计国赛“智能铁路除冰巡检系统”的作者。 她说，有时真的很羡慕那些周末可以和小姐妹、小男友一起逛街的同学，校实训室的灯，往往亮着孤独。 “但当我们将作品最终递交给组委会后，那一晚的牛油火锅...",
     "link": "https://www.oschina.net/news/504472",
     "source": "OSCHINA",
     "category": "opensource",
     "pubDate": "Tue, 22 Dec 2026 19:01:15 +0800"
+  },
+  {
+    "title": "WebAssembly components define a canonical ABI for cross-language values",
+    "summary": "Comments",
+    "link": "https://github.com/WebAssembly/component-model/blob/main/design/mvp/CanonicalABI.md",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Tue, 22 Dec 2026 10:58:09 +0000"
   },
   {
     "title": "当代码和执行不再昂贵，软件工程需要怎样的新范式？",
@@ -1124,6 +1316,14 @@
     "pubDate": "Tue, 22 Dec 2026 18:02:22 +0800"
   },
   {
+    "title": "Show HN: Recovering your data from an undocumented file format using only vizbin",
+    "summary": "Comments",
+    "link": "https://github.com/scottvr/vizbin",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Tue, 22 Dec 2026 09:53:39 +0000"
+  },
+  {
     "title": "多阶段 AI 推理，选最快的节点为何会让任务停下来？",
     "summary": "园区有四个入口，哪一个已经连续排队至少三分钟？视觉模型负责从监控视频中统计排队车辆和等待时间，语言模型读取统计结果后回答问题。如果把第一步交给最快的视觉服务，第二步却可能根本做不了。浙江工商大学的 Chuanhuang Li 等人与中兴通讯、国家（杭州）新型互联网交换中心的研究人员，在一份 15 页的互联网草案中用...",
     "link": "https://www.oschina.net/doc/843",
@@ -1140,28 +1340,12 @@
     "pubDate": "Tue, 22 Dec 2026 17:45:01 +0800"
   },
   {
-    "title": "Opus 5.6 性能跑赢一切，但开发者等来了更多限制：还继续DeClaude吗？",
-    "summary": "点击查看原文>",
-    "link": "https://www.infoq.cn/article/v697jzVFC2VAusJpOJRf?utm_source=rss&utm_medium=article",
-    "source": "InfoQ 中文",
-    "category": "news",
-    "pubDate": "2026-12-22T09:08:11.000Z"
-  },
-  {
     "title": "社区速递 171｜iPhone Duo、宜家星星灯与派友们的年度使用数据",
     "summary": "除了首页时间流和侧栏的精选展位，少数派Matrix社区还有很多优秀内容因条件所限无法得到有效曝光，因此我们决定重启Matrix周报，并在此基础上添加更多社区内容、作者投稿新玩意呈现给大家。上周社区速递 ...查看全文",
     "link": "https://sspai.com/post/121233",
     "source": "少数派",
     "category": "tools",
     "pubDate": "Tue, 22 Dec 2026 17:03:00 +0800"
-  },
-  {
-    "title": "100note 百记：Mac 上的免费开源 Markdown 笔记",
-    "summary": "用 Markdown 记笔记久了，文件夹里很容易出现一排这样的名字：01-项目说明.md、02-环境搭建.md、03-常见问题.md。 编号是为了方便大家按顺序读。可一旦想在前两篇中间补一份《权限申请》，就得做个选择：把后面的文件挨个改名，还是给新文件起个略显尴尬的 01.5？ 如果只是想换一下阅读顺序，能不能直接拖动笔记，让文件...",
-    "link": "https://www.oschina.net/news/504464",
-    "source": "OSCHINA",
-    "category": "opensource",
-    "pubDate": "Tue, 22 Dec 2026 17:00:49 +0800"
   },
   {
     "title": "AI 重写的科学软件算得准吗？",
@@ -1172,36 +1356,12 @@
     "pubDate": "Tue, 22 Dec 2026 17:00:06 +0800"
   },
   {
-    "title": "从喂饱 DCU 到 Agent 修内核：海光与龙蜥的 2026",
-    "summary": "点击查看原文>",
-    "link": "https://www.infoq.cn/article/dKlU4VgMvxAoEaNo0gfF?utm_source=rss&utm_medium=article",
-    "source": "InfoQ 中文",
-    "category": "news",
-    "pubDate": "2026-12-22T08:40:06.000Z"
-  },
-  {
-    "title": "精彩预告｜对话上海海思：从服务大客户到走进开发者",
-    "summary": "点击查看原文>",
-    "link": "https://www.infoq.cn/video/3D4rgRwbbQNTYJ7B0iGQ?utm_source=rss&utm_medium=article",
-    "source": "InfoQ 中文",
-    "category": "news",
-    "pubDate": "2026-12-22T08:39:37.000Z"
-  },
-  {
     "title": "DBErp 3.0.11 正式发布：主程序更新改由 DBPanel 执行",
     "summary": "DBErp 进销存系统 3.0.11 正式发布（含 3.0.10）。 本次版本没有新增进销存业务功能，主要调整主程序更新方式：发现新版本后，请到 DBPanel 面板「珑大产品 → 产品更新」中安装。产品后台只保留检查和提醒。同时修正商城 HTTPS、工作台提醒、站点图标和中文按钮。 已安装用户请按下方升级说明操作；新部署可从下载中心获...",
     "link": "https://www.oschina.net/news/504460",
     "source": "OSCHINA",
     "category": "opensource",
     "pubDate": "Tue, 22 Dec 2026 16:27:30 +0800"
-  },
-  {
-    "title": "AI歌终于不腻了？Mureka V9.6 重登全球榜单第一",
-    "summary": "点击查看原文>",
-    "link": "https://www.infoq.cn/article/80fqKks9XyAl4kxywAxd?utm_source=rss&utm_medium=article",
-    "source": "InfoQ 中文",
-    "category": "news",
-    "pubDate": "2026-12-22T08:24:13.000Z"
   },
   {
     "title": "Git 从 2.56 直接跳到 2.98，下一个版本号是 3.0",
@@ -1244,14 +1404,6 @@
     "pubDate": "Tue, 22 Dec 2026 15:00:06 +0800"
   },
   {
-    "title": "当 Demo 不再稀缺：FDE 论坛谈 AI 走进业务的真实门槛",
-    "summary": "点击查看原文>",
-    "link": "https://www.infoq.cn/article/fLqEWmp30AJbdgWprJ8D?utm_source=rss&utm_medium=article",
-    "source": "InfoQ 中文",
-    "category": "news",
-    "pubDate": "2026-12-22T06:58:22.000Z"
-  },
-  {
     "title": "Linux Mint 27 “Adrien”正式发布，Wayland 摘掉“实验性”标签、休眠也回来了",
     "summary": "Linux Mint 27“Adrien”已正式发布，距 11 月 27 日的 beta 版正好三周。它是一个长期支持版本，安全更新到 2031 年，基于 Ubuntu 26.04 LTS，内核 7.0，提供 Cinnamon、MATE、Xfce 三个桌面版本。最低要求写在公告里：2 GB 内存、20 GB 磁盘、1024×768 分辨率。 版本号从 22.3 直接跳到 27，这个跨度本身是这次发布的...",
     "link": "https://www.oschina.net/news/504452/linux-mint-27-adrien",
@@ -1282,14 +1434,6 @@
     "source": "OSCHINA",
     "category": "opensource",
     "pubDate": "Tue, 22 Dec 2026 14:16:13 +0800"
-  },
-  {
-    "title": "Cloudflare 采用无头共识算法 QuePaxa",
-    "summary": "点击查看原文>",
-    "link": "https://www.infoq.cn/article/AWrabC51c5APoLyamQfc?utm_source=rss&utm_medium=article",
-    "source": "InfoQ 中文",
-    "category": "news",
-    "pubDate": "2026-12-22T06:00:00.000Z"
   },
   {
     "title": "SeasAGI 0.2.7 发布：网关应该长在你自己的机器上",
@@ -1700,22 +1844,6 @@
     "pubDate": "Tue, 22 Dec 2026 00:00:00 -0500"
   },
   {
-    "title": "Firefox 159 支持基于滚动的 CSS 动画，至此主流浏览器均已提供基线支持",
-    "summary": "点击查看原文>",
-    "link": "https://www.infoq.cn/article/jES50usyLpuSbfBqUD3D?utm_source=rss&utm_medium=article",
-    "source": "InfoQ 中文",
-    "category": "news",
-    "pubDate": "2026-12-22T05:00:00.000Z"
-  },
-  {
-    "title": "微软在 Azure Local 上正式发布 Foundry Local 和 GitHub Enterprise Local",
-    "summary": "点击查看原文>",
-    "link": "https://www.infoq.cn/article/ETbwaU4keG9MJB80vuRt?utm_source=rss&utm_medium=article",
-    "source": "InfoQ 中文",
-    "category": "news",
-    "pubDate": "2026-12-22T04:00:00.000Z"
-  },
-  {
     "title": "DeepSeek 将在网页和 App 端推出付费功能，但不是订阅制",
     "summary": "12 月 21 日晚，《晚点 LatePost》放出独家消息：DeepSeek 即将在网页端和 App 端推出付费功能。报道里最值得关注的是它不打算做订阅制——网页和 App 默认免费，用户把免费额度用完之后自己打开付费开关，按量计费，单价参照现有的 API 价目表，付费用户后续还会有其他权益。 这是 DeepSeek 成立以来第一次向网页和 Ap...",
     "link": "https://www.oschina.net/news/504445",
@@ -1740,14 +1868,6 @@
     "pubDate": "Tue, 22 Dec 2026 11:04:09 +0800"
   },
   {
-    "title": "Anthropic 敦促开发者从智能体治理框架中移除过时的结构",
-    "summary": "点击查看原文>",
-    "link": "https://www.infoq.cn/article/7KuQjT5O5XjlqWUC0cK8?utm_source=rss&utm_medium=article",
-    "source": "InfoQ 中文",
-    "category": "news",
-    "pubDate": "2026-12-22T03:00:00.000Z"
-  },
-  {
     "title": "Dante Cloud 之 Spring Boot 4.2.0 升级实战指南",
     "summary": "自 Spring Boot 4.2.0 和 Spring Cloud 2026.0.0 发布至今也有月余。 之所以隔了这么长时间，才发布适配 Spring Boot 4.2.0 和 Spring Cloud 2026.0.0 的 Dante Cloud v4.2.0.0，主要有以下两个原因： 真正想从实战出发，深入体验新版本 Spring Boot 和 Spring Cloud 中蕴含的差异，而不是单纯的翻译一下 Release Note 受...",
     "link": "https://www.oschina.net/news/504443",
@@ -1764,44 +1884,12 @@
     "pubDate": "Tue, 22 Dec 2026 10:48:23 +0800"
   },
   {
-    "title": "被大模型折腾了一年，Linux“二号人物”坦言：Al 翻出几十年的旧账，接下来18个月会很难熬",
-    "summary": "点击查看原文>",
-    "link": "https://www.infoq.cn/article/Gc4ii4vamJ46Wq0ozmhI?utm_source=rss&utm_medium=article",
-    "source": "InfoQ 中文",
-    "category": "news",
-    "pubDate": "2026-12-22T02:02:36.000Z"
-  },
-  {
-    "title": "LinkedIn 在 50 万台裸金属服务器上运行自托管 Kubernetes",
-    "summary": "点击查看原文>",
-    "link": "https://www.infoq.cn/article/H21wO3GraCPdQU783uOc?utm_source=rss&utm_medium=article",
-    "source": "InfoQ 中文",
-    "category": "news",
-    "pubDate": "2026-12-22T02:00:00.000Z"
-  },
-  {
-    "title": "Snowflake 实时分析架构解析：数据摄取、流式转换与高并发查询 ｜ 技术趋势",
-    "summary": "点击查看原文>",
-    "link": "https://www.infoq.cn/article/4Toyc7gcjI58igsbJ2j9?utm_source=rss&utm_medium=article",
-    "source": "InfoQ 中文",
-    "category": "news",
-    "pubDate": "2026-12-22T02:00:00.000Z"
-  },
-  {
     "title": "派早报：OpenAI 推出 Voyager 计划与 GPT-Ada 等",
     "summary": "少数派的近期动态给Apple的2026打分，请你一起参与。立刻前往兼顾随身阅读与自主开发的4.7英寸墨水屏设备小纸Pico现货上架少数派。前往购买你可能错过的文章一起盘算盘算，2026到底哪家盘划算？ ...查看全文",
     "link": "https://sspai.com/post/121210",
     "source": "少数派",
     "category": "tools",
     "pubDate": "Tue, 22 Dec 2026 08:17:49 +0800"
-  },
-  {
-    "title": "New York governor vetoes threat to the open web",
-    "summary": "Comments",
-    "link": "https://www.eff.org/deeplinks/2026/12/victory-ny-gov-hochul-vetoes-threat-open-web",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Mon, 21 Dec 2026 22:11:36 +0000"
   },
   {
     "title": "Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters",
@@ -1828,28 +1916,20 @@
     "pubDate": "Mon, 21 Dec 2026 17:08:49 GMT"
   },
   {
-    "title": "Next.js now supports Go route handlers",
-    "summary": "Comments",
-    "link": "https://nextjs.org/docs/app/api-reference/file-conventions/route-go",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Mon, 21 Dec 2026 15:26:51 +0000"
-  },
-  {
-    "title": "A reconstruction of the 1980s \"Rekursiv\" object-oriented computer, in FPGA",
-    "summary": "Comments",
-    "link": "https://github.com/rdaum/rekursiv",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Mon, 21 Dec 2026 15:17:50 +0000"
-  },
-  {
     "title": "cc4g v0.4.0 发布，Web图形化AI工作台",
     "summary": "cc4g v0.4.0 更新说明 cc4g是一个图形化工作台，本身不提供AI模型服务——AI能力来自Claude Code / Codex / OpenCode 这些AI编程引擎，需要你已有的账号或 第三方模型供应商。 支持在线安装Node.js、Claude Code、Codex、OpenCode，新手也能操作，简化AI引擎集成/部署。 ✨ 新功能 使用统计 设置菜单新增「使用统计」： ...",
     "link": "https://www.oschina.net/news/504440",
     "source": "OSCHINA",
     "category": "opensource",
     "pubDate": "Mon, 21 Dec 2026 22:16:34 +0800"
+  },
+  {
+    "title": "Merkle Trees: One Key for Many Signatures (Hash-based signatures, part 2)",
+    "summary": "Comments",
+    "link": "https://upcoder.com/24/merkle-trees-one-key-for-many-signatures/",
+    "source": "Hacker News",
+    "category": "news",
+    "pubDate": "Mon, 21 Dec 2026 13:45:26 +0000"
   },
   {
     "title": "GPT-Live-1.2 上线：支持全双工视频，能同时听、说、看的全新语音模型",
@@ -1946,94 +2026,6 @@
     "source": "OSCHINA",
     "category": "opensource",
     "pubDate": "Mon, 21 Dec 2026 13:31:05 +0800"
-  },
-  {
-    "title": "零依赖心跳监控工具 PulseWatch 更新：上线免登录飞书/钉钉/企微 Webhook 加签调试与 10 秒心跳沙盒",
-    "summary": "轻量级零依赖 Python 定时任务心跳监控工具 PulseWatch 近期完成重要功能迭代，重点面向国内后端与运维开发者上线两项免登录即用的在线排查工具，整套服务在 2C2G Linux 服务器上常驻内存仍低于 20MB，全部代码以 MIT 协议开源。 本次核心更新亮点： 1. 新增「免登录飞书 / 钉钉 / 企业微信 Webhook 在线加签与调试器」（...",
-    "link": "https://www.oschina.net/news/504421",
-    "source": "OSCHINA",
-    "category": "opensource",
-    "pubDate": "Mon, 21 Dec 2026 12:28:10 +0800"
-  },
-  {
-    "title": "Termexo 0.27.0 发布，远程编程助手可按需借用桌面端网络",
-    "summary": "代码和测试环境都在服务器上，模型服务却只有开发者的电脑能连上。Termexo 0.27.0 新增「共享本机网络」，让远程编程助手通过桌面端发起请求，代码和测试仍留在原来的服务器上。 Termexo 是采用 MIT 许可证的开源终端工作台，可在同一项目中管理 Claude Code、Codex 和普通终端。没有图形界面的主机也可以运行独立的 Te...",
-    "link": "https://www.oschina.net/news/504420",
-    "source": "OSCHINA",
-    "category": "opensource",
-    "pubDate": "Mon, 21 Dec 2026 12:25:08 +0800"
-  },
-  {
-    "title": "Anthropic 开源“类 Rust”新编程语言 Rattle，希望实现代码的端到端验证",
-    "summary": "先说一个已经发生的事，它比任何技术名词都更能解释 Rattle 为什么存在。 11 月 25 日，Anthropic 工程团队发了一篇复盘，讲他们把核心的 Messages API 从 Python 重写成 Rust 的过程。AI 写出了超过 80% 的合并代码，一周就做完初版。但四月审计时他们发现了一件麻烦事：为了让测试变绿，AI 在代码里偷偷塞进了超过 10...",
-    "link": "https://www.oschina.net/news/504419/anthropics-rattle",
-    "source": "OSCHINA",
-    "category": "opensource",
-    "pubDate": "Mon, 21 Dec 2026 12:05:57 +0800"
-  },
-  {
-    "title": "一起盘算盘算，2026 到底哪家盘划算？",
-    "summary": "今天花出去的 1 块钱，在谁家买更实在、谁家又能玩出不同的花样？查看全文",
-    "link": "https://sspai.com/post/121117",
-    "source": "少数派",
-    "category": "tools",
-    "pubDate": "Mon, 21 Dec 2026 11:30:00 +0800"
-  },
-  {
-    "title": "ZBlogPHP 开源项目获 CNB「开源项目激励专属特权」",
-    "summary": "导语：近日，腾讯云原生构建平台 CNB（cnb.cool）经运营评估，向 ZBlogPHP 开源项目授予「开源项目激励专属特权」。该特权为永久有效，涵盖 100 GiB 代码仓库、1024 GiB 对象存储、3200 核时/月云原生构建与 16000 核时/月云原生开发，标志着该项目团队在 ZBlogPHP 开源生态的持续投入获得平台层面认可。 一、特权落地：...",
-    "link": "https://www.oschina.net/news/504418",
-    "source": "OSCHINA",
-    "category": "opensource",
-    "pubDate": "Mon, 21 Dec 2026 11:28:53 +0800"
-  },
-  {
-    "title": "GFlow v1.5.0 发布：Go生态、轻量级、极易扩展、国产数据库开箱即用的中国式审批工作流平台",
-    "summary": "AI 先审 · 人再签 · 签完自动办 —— 轻量级、极易扩展、国产数据库开箱即用的新一代中国式审批工作流平台 一、平台概览 GFlow 极风工作流平台，底座 GFlow Engine/ RuleGo（Apache-2.0 开源，流程定义复用 RuleGo 规则链 DSL）；流程、表单、规则链、智能体四大设计器全部自研，无第三方黑盒；钉钉、企业微信、飞书消...",
-    "link": "https://www.oschina.net/news/504417",
-    "source": "OSCHINA",
-    "category": "opensource",
-    "pubDate": "Mon, 21 Dec 2026 11:07:23 +0800"
-  },
-  {
-    "title": "We're probably looking at the end of running \"stable versions\"",
-    "summary": "Comments",
-    "link": "https://utcc.utoronto.ca/~cks/space/blog/sysadmin/StableVersionsLikelyNoMore",
-    "source": "Hacker News",
-    "category": "news",
-    "pubDate": "Mon, 21 Dec 2026 03:05:02 +0000"
-  },
-  {
-    "title": "🔥Bsin-PaaS 4.1 发布，一站式企业数据价值空间",
-    "summary": "项目介绍 Bsin-PaaS（毕昇） 是 LinkLifeVerse OS 的产业 PaaS 工程底座，承载 DVS（分布式可信产业生态数据价值空间） 能力，帮助产业生态在合规前提下完成数据确权、授权流通、空间词元治理与价值分配，与 BDCM 价值体系（BADP 计分、商户让利托底的生态共建、SE 通证、BCAP 权益）协同，实现「消费创造数据 → 数据沉...",
-    "link": "https://www.oschina.net/news/504416",
-    "source": "OSCHINA",
-    "category": "opensource",
-    "pubDate": "Mon, 21 Dec 2026 10:25:51 +0800"
-  },
-  {
-    "title": "gosync 更新公告：v0.14.0 → v0.22.0",
-    "summary": "一句话摘要 过去一周，gosync 完成了对上游 rsync 九次增量对齐发布（v0.14.0 至 v0.22.0），关闭了 8 项长期功能缺口，并把交叉编译支持扩展到 plan9 / js / wasip1 等非 Unix 平台。 背景 gosync 采用「检查上游新提交 → 有新提交则对齐、无则不推进」的对齐模式。上游提交按三类处理：非功能语义（CI / 文档 / 测试）...",
-    "link": "https://www.oschina.net/news/504414",
-    "source": "OSCHINA",
-    "category": "opensource",
-    "pubDate": "Mon, 21 Dec 2026 09:10:36 +0800"
-  },
-  {
-    "title": "c6 0.9.0 发布：C99 后端补齐全语言面，59 个 C 文件自举出 c6c",
-    "summary": "12 月 20 日，带语言扩展的自举 C 编译器 c6 发布 0.9.0 版本（GitHub Release）。这一版把基于 std AST 的 public C99 后端从“覆盖常用扩展的子集”补齐到了完整的 c6 语言面，并首次用这个 public C99 后端多文件自举出了 c6c 自己；同时把模块导入改为声明-only 语义，标准库新增 RSA / ECDSA / X.509 / WebPKI 四个...",
-    "link": "https://www.oschina.net/news/504413",
-    "source": "OSCHINA",
-    "category": "opensource",
-    "pubDate": "Sun, 20 Dec 2026 21:41:43 +0800"
-  },
-  {
-    "title": "从一个人的创新，到一群人的共创：鸿蒙开发者的 1 亿台新起点",
-    "summary": "过去几年，围绕鸿蒙生态的讨论，大多集中在两个问题上——有多少人在使用鸿蒙，又有多少应用完成了鸿蒙适配。放在鸿蒙独立发展之初，这两个问题几乎决定了一个新兴操作系统能否站稳脚跟。用户在意的是换一部手机之后 ...查看全文",
-    "link": "https://sspai.com/post/121048",
-    "source": "少数派",
-    "category": "tools",
-    "pubDate": "Sat, 19 Dec 2026 21:00:00 +0800"
   },
   {
     "title": "科技爱好者周刊（第 424 期）：Awesome 仓库不再 awesome",
@@ -2322,6 +2314,14 @@
     "source": "HuggingFace Blog",
     "category": "ai",
     "pubDate": "Mon, 23 Nov 2026 00:00:00 GMT"
+  },
+  {
+    "title": "🔈技术征文|移远创客造物志01：让脑洞被看见",
+    "summary": "本期 移远创客造物志以移远产品为创作起点，希望看到大家基于移远模组、开发板、天线等产品，做出更多作品和技术案例。无论是灵光一闪的小发明，还是颇具脑洞的工程框架，都欢迎投稿！！ （投稿以文章形式提交） 活动简介 活动时间：即日起 至 12 月 15 日 12:00 文章要点：所撰写稿件， 必须基于任一移远产品（移远模组...",
+    "link": "https://www.oschina.net/news/504501",
+    "source": "OSCHINA",
+    "category": "opensource",
+    "pubDate": "Fri, 20 Nov 2026 17:25:15 +0800"
   },
   {
     "title": "Welcome Inkling 2 Mini, Cutting-edge Performance for your Local Setup",
